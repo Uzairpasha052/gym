@@ -2,8 +2,10 @@
 using backend.DTOs.SideBar;
 using backend.Helper;
 using backend.Interface;
+using backend.Interfaces;
 using backend.Models;
 using backend.Repo_Interface;
+using System.Text.Json;
 
 namespace backend.Service;
 
@@ -11,11 +13,16 @@ public class SidebarService : ISidebarService
 {
     private readonly ISidebarRepository _repository;
     private readonly CurrentUserService _userService;
+    private readonly IAuditLogService _auditLog;
 
-    public SidebarService(ISidebarRepository sidebarRepository, CurrentUserService userService)
+    public SidebarService(
+        ISidebarRepository sidebarRepository,
+        CurrentUserService userService,
+        IAuditLogService auditLog)
     {
         _repository = sidebarRepository;
         _userService = userService;
+        _auditLog = auditLog;
     }
 
     public async Task<List<SidebarGroupDto>> GetParentMenusAsync(int roleId)
@@ -30,36 +37,7 @@ public class SidebarService : ISidebarService
             Icon = x.Icon,
             DisplayOrder = x.DisplayOrder
         }).ToList();
-        //var menuDtos = menus
-        //    .Select(menu => new SidebarMenuDto
-        //    {
-        //        Id = menu.Id,
-        //        Title = menu.Title,
-        //        Route = menu.Route,
-        //        Icon = menu.Icon,
-        //        ParentId = menu.ParentId,
-        //        DisplayOrder = menu.DisplayOrder,
-        //        Children = new List<SidebarMenuDto>()
-        //    })
-        //    .ToList();
-
-        // Create lookup for quick access
-        //    var menuLookup = menuDtos.ToDictionary(x => x.Id);
-        //    var rootMenus = new List<SidebarMenuDto>();
-
-        //    foreach(var menu in menuDtos)
-        //    {
-        //        if(menu.ParentId.HasValue && menuLookup.TryGetValue(menu.ParentId.Value, out var parent))
-        //        {
-        //            parent.Children.Add(menu);
-        //        }
-        //        else
-        //        {
-        //            rootMenus.Add(menu);
-        //        }
-        //    }
-        //    SortMenus(rootMenus);
-        //    return rootMenus;
+       
     }
 
     public async Task<List<SidebarMenuDto>> GetMenuForUserAsync(int roleId, int userId)
@@ -175,6 +153,16 @@ public class SidebarService : ISidebarService
             dto.RoleIds.Distinct().ToList());
         await _repository.AssignUsersAsync(created.Id, dto.UserIds.Distinct().ToList());
 
+        await AuditPermissionAssignmentsAsync(
+            created,
+            string.Empty,
+            string.Empty,
+            false,
+            [],
+            [],
+            dto.RoleIds,
+            dto.UserIds);
+
         return (true, "Sidebar menu created successfully.", created.Id);
     }
 
@@ -186,6 +174,12 @@ public class SidebarService : ISidebarService
 
         if (menu == null)
             return (false, "Sidebar menu not found.");
+
+        var oldTitle = menu.Title;
+        var oldRoute = menu.Route;
+        var oldIsActive = menu.IsActive;
+        var oldRoleIds = await _repository.GetRoleIdsByMenuIdAsync(id);
+        var oldUserIds = await _repository.GetUserIdsByMenuIdAsync(id);
 
         if (string.IsNullOrWhiteSpace(dto.Title))
             return (false, "Title is required.");
@@ -238,6 +232,16 @@ public class SidebarService : ISidebarService
             dto.RoleIds.Distinct().ToList());
         await _repository.AssignUsersAsync(menu.Id, dto.UserIds.Distinct().ToList());
 
+        await AuditPermissionAssignmentsAsync(
+            menu,
+            oldTitle,
+            oldRoute,
+            oldIsActive,
+            oldRoleIds,
+            oldUserIds,
+            dto.RoleIds,
+            dto.UserIds);
+
         return (true, "Sidebar menu updated successfully.");
     }
 
@@ -251,10 +255,24 @@ public class SidebarService : ISidebarService
         if (await _repository.HasActiveChildrenAsync(id))
             return (false, "Delete or move the child menus before deleting this parent.");
 
+        var oldRoleIds = await _repository.GetRoleIdsByMenuIdAsync(id);
+        var oldUserIds = await _repository.GetUserIdsByMenuIdAsync(id);
+        var oldIsActive = menu.IsActive;
+
         await _repository.SoftDeleteAsync(menu);
 
         await _repository.RemoveRoleAssignmentsAsync(id);
         await _repository.AssignUsersAsync(id, []);
+
+        await AuditPermissionAssignmentsAsync(
+            menu,
+            menu.Title,
+            menu.Route,
+            oldIsActive,
+            oldRoleIds,
+            oldUserIds,
+            [],
+            []);
 
         return (true, "Sidebar menu deleted successfully.");
     }
@@ -270,6 +288,73 @@ public class SidebarService : ISidebarService
         IsActive = menu.IsActive,
         IsGroup = menu.Children.Count > 0
     };
+
+    private async Task AuditPermissionAssignmentsAsync(
+        SidebarMenu menu,
+        string oldTitle,
+        string oldRoute,
+        bool oldIsActive,
+        List<int> oldRoleIds,
+        List<int> oldUserIds,
+        List<int> newRoleIds,
+        List<int> newUserIds)
+    {
+        var previousRoles = oldRoleIds.Distinct().Order().ToList();
+        var previousUsers = oldUserIds.Distinct().Order().ToList();
+        var currentRoles = newRoleIds.Distinct().Order().ToList();
+        var currentUsers = newUserIds.Distinct().Order().ToList();
+
+        var rolesChanged = !previousRoles.SequenceEqual(currentRoles);
+        var usersChanged = !previousUsers.SequenceEqual(currentUsers);
+        var routeChanged = !string.Equals(oldRoute, menu.Route, StringComparison.Ordinal);
+        var activeChanged = oldIsActive != menu.IsActive;
+        if (!rolesChanged && !usersChanged && !routeChanged && !activeChanged)
+            return;
+
+        if (previousRoles.Count == 0 && previousUsers.Count == 0
+            && currentRoles.Count == 0 && currentUsers.Count == 0)
+            return;
+
+        var roleNames = await _repository.GetRoleNamesByIdsAsync(previousRoles.Concat(currentRoles).ToList());
+        var userNames = await _repository.GetUserNamesByIdsAsync(previousUsers.Concat(currentUsers).ToList());
+
+        var oldValues = JsonSerializer.Serialize(new
+        {
+            Permission = new { Title = oldTitle, Route = oldRoute, IsActive = oldIsActive },
+            Roles = previousRoles.Select(id => new { Id = id, Name = roleNames.GetValueOrDefault(id, "Unknown role") }),
+            Users = previousUsers.Select(id => new { Id = id, Name = userNames.GetValueOrDefault(id, "Unknown user") })
+        });
+
+        var newValues = JsonSerializer.Serialize(new
+        {
+            Permission = new { Title = menu.Title, Route = menu.Route, IsActive = menu.IsActive },
+            Roles = currentRoles.Select(id => new { Id = id, Name = roleNames.GetValueOrDefault(id, "Unknown role") }),
+            Users = currentUsers.Select(id => new { Id = id, Name = userNames.GetValueOrDefault(id, "Unknown user") })
+        });
+
+        var hasGrants = currentRoles.Except(previousRoles).Any()
+            || currentUsers.Except(previousUsers).Any()
+            || (!oldIsActive && menu.IsActive && currentRoles.Concat(currentUsers).Any());
+        var hasRevocations = previousRoles.Except(currentRoles).Any()
+            || previousUsers.Except(currentUsers).Any()
+            || (oldIsActive && !menu.IsActive && previousRoles.Concat(previousUsers).Any());
+        if (routeChanged && !hasGrants && !hasRevocations)
+        {
+            hasGrants = true;
+            hasRevocations = true;
+        }
+        var action = hasGrants && hasRevocations
+            ? "UpdateAccess"
+            : hasGrants ? "Grant" : "Revoke";
+
+        await _auditLog.LogAsync(
+            _userService.UserId,
+            action,
+            "SidebarPermission",
+            menu.Id.ToString(),
+            oldValues,
+            newValues);
+    }
 
 
     //private static void SortMenus(List<SidebarMenuDto> menus)

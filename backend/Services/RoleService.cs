@@ -22,6 +22,11 @@ public class RoleService : IRoleService
 
     public async Task<IReadOnlyList<RoleDto>> GetAllAsync() => (await _repository.GetAllAsync()).Select(Map).ToList();
 
+    public async Task<IReadOnlyList<RoleDto>> GetAllActiveAsync()
+    {
+        return (await _repository.GetAllActiveAsync()).Select(Map).ToList();
+    }
+
     public async Task<RoleDto> CreateAsync(SaveRoleDto dto)
     {
         var name = dto.Name.Trim();

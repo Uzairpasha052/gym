@@ -29,6 +29,7 @@ import { Checkbox } from 'primeng/checkbox';
 })
 export class Configuration implements OnInit {
   roles: RoleModel[] = [];
+  activeRoles: RoleModel[] = [];
   loading = false;
   loadError = '';
   dialogVisible = false;
@@ -264,7 +265,7 @@ export class Configuration implements OnInit {
     this.roleService.getRoles().subscribe({
       next: roles => {
         this.roles = roles;
-        console.log(roles)
+        this.activeRoles = roles.filter(role => role.isActive);
         this.loading = false;
         this.cdr.detectChanges();
       },

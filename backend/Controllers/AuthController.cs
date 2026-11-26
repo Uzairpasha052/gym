@@ -1,5 +1,7 @@
-﻿using backend.DTOs;
+﻿using backend.Authorization;
+using backend.DTOs;
 using backend.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers;
@@ -16,6 +18,7 @@ public class AuthController : ControllerBase
     }
 
     //Register
+    [Authorize(Roles = "Admin")]
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterDto request)
     {
@@ -46,6 +49,7 @@ public class AuthController : ControllerBase
 
 
     //Login
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto request)
     {

@@ -11,6 +11,7 @@ public class CashInListDto
     public decimal Amount { get; set; }
 
     public DateTime PaymentDate { get; set; }
+    public int? MembershipId { get; set; }
     public DateOnly? CoverageStartDate { get; set; }
     public DateOnly? CoverageEndDate { get; set; }
 }

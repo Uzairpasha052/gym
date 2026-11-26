@@ -1,6 +1,7 @@
 ﻿
 using backend.DTOs.Membership;
 using backend.DTOs.Pagination;
+using backend.DTOs.Player;
 using backend.Helper;
 using backend.Interfaces;
 using backend.Models;
@@ -109,6 +110,7 @@ public class MembershipService : IMembershipService
             CreatedBy = _currentUser.UserId
         };
 
+
         // Full one-time payment
         var cashIn = new CashIn
         {
@@ -169,7 +171,9 @@ public class MembershipService : IMembershipService
                 EndDate = m.EndDate,
                 FinalAmount = m.FinalAmount,
                 DiscountAmount = m.DiscountAmount,
-                Status = m.Status
+                Fees = m.MonthlyFee,
+                ActualAmount = m.OriginalAmount,
+                Status = m.Status,
             }).ToList(),
             TotalCount = memberships.TotalCount,
             PageNumber = memberships.PageNumber,
@@ -181,6 +185,72 @@ public class MembershipService : IMembershipService
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         return _repository.GetExpiringMembersAsync(today, today.AddDays(Math.Clamp(days, 0, 90)), request);
+    }
+
+    public async Task<bool> DeleteMembershipAsync(int id)
+    {
+        var membership = await _repository.GetByIdAsync(id);
+        if (membership is null || membership.Status == "Cancelled")
+            return false;
+
+        var oldValues = JsonSerializer.Serialize(new
+        {
+            membership.Status,
+            membership.StartDate,
+            membership.EndDate
+        });
+
+        membership.Status = "Cancelled";
+        membership.UpdatedAt = DateTime.UtcNow;
+        membership.UpdatedBy = _currentUser.UserId;
+        membership.IsActive = false;
+        membership.IsDeleted = true;
+
+        if (!await _repository.UpdateAsync(membership))
+            return false;
+
+        var newValues = JsonSerializer.Serialize(new
+        {
+            membership.Status,
+            membership.StartDate,
+            membership.EndDate
+        });
+
+        await _auditLog.LogAsync(
+            _currentUser.UserId,
+            "Cancel",
+            "PlayerMembership",
+            membership.Id.ToString(),
+            oldValues,
+            newValues);
+
+        return true;
+    }
+
+    public async Task<PagedResult<MembershipListDto>> GetAllMemberShipAsync(PaginationRequest request)
+    {
+        var memberShips = await _repository.GetAllAsync(request);
+
+        return new PagedResult<MembershipListDto>
+        {
+            Items = memberShips.Items.Select(m => new MembershipListDto
+            {
+                Id = m.Id,
+                DurationMonths = m.DurationMonths,
+                StartDate = m.StartDate,
+                EndDate = m.EndDate,
+                Fees = m.MonthlyFee,
+                ActualAmount = m.OriginalAmount,
+                FinalAmount = m.FinalAmount,
+                DiscountAmount = m.DiscountAmount,
+                Status = m.Status,
+                Name = m.Player?.Name ?? "Unknown Player"
+            }).ToList(),
+
+            TotalCount = memberShips.TotalCount,
+            PageNumber = memberShips.PageNumber,
+            PageSize = memberShips.PageSize
+        };
     }
 
     private static MembershipResponseDto MapToResponse(
@@ -205,6 +275,7 @@ public class MembershipService : IMembershipService
             FinalAmount = membership.FinalAmount,
 
             Status = membership.Status,
+            //Name = membership.Player.Name,
 
             CashInId = membership.CashIn?.Id,
 

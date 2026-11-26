@@ -1,15 +1,16 @@
 ﻿
+using backend.Authorization;
 using backend.DTOs.Membership;
+using backend.DTOs.Pagination;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using backend.DTOs.Pagination;
 
 namespace backend.Controllers;
 
 [Route("api/membership")]
 [ApiController]
-[Authorize]
+//[Authorize]
 public class MembershipController : ControllerBase
 {
     private readonly IMembershipService _membershipService;
@@ -19,6 +20,7 @@ public class MembershipController : ControllerBase
         _membershipService = membershipService;
     }
 
+    [SidebarAuthorize("/membership")]
     [HttpPost("purchase")]
     public async Task<IActionResult> PurchaseMembership(
         [FromBody] CreateMembershipDto dto)
@@ -44,6 +46,7 @@ public class MembershipController : ControllerBase
         }
     }
 
+    [SidebarAuthorize("/membership")]
     [HttpGet("player/{playerId:int}")]
     public async Task<IActionResult> GetPlayerMemberships(
         int playerId, [FromQuery] PaginationRequest request)
@@ -54,10 +57,29 @@ public class MembershipController : ControllerBase
         return Ok(result);
     }
 
+    [SidebarAuthorize("/membership")]
+    [HttpGet("all_memberships")]
+    public async Task<IActionResult> GetAllMemberShipAsync([FromQuery] PaginationRequest request)
+    {
+        var memberships = await _membershipService.GetAllMemberShipAsync(request);
+        return Ok(memberships);
+    }
+
+    [SidebarAuthorize("/expiring-members")]
     [HttpGet("expiring")]
     public async Task<IActionResult> GetExpiringMembers([FromQuery] int days = 7, [FromQuery] PaginationRequest? request = null)
     {
         var result = await _membershipService.GetExpiringMembersAsync(days, request ?? new PaginationRequest());
         return Ok(result);
+    }
+
+    [SidebarAuthorize("/membership")]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> CancelMembership(int id)
+    {
+        var cancelled = await _membershipService.DeleteMembershipAsync(id);
+        return cancelled
+            ? NoContent()
+            : NotFound(new { message = "Membership not found or already cancelled." });
     }
 }

@@ -84,6 +84,7 @@
   overflow: hidden;
   border: 1px solid #dce3ee;
   border-radius: 0.75rem;
+
 }
 
 .value-card h3 {
@@ -106,6 +107,8 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: 0.82rem/1.55 'Consolas', 'Courier New', monospace;
+
+  scrollbar-width: none;
 }
 
 .old-values h3 {

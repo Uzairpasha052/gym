@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { SidebarMenuItem } from '../../../../models/sidebar-menu.model';
 import { SidebarService } from '../../../../services/sidebarService/sidebar.service';
 import { Auth } from '../../../../services/authService/auth';
+import { AdminService } from '../../../../services/adminService/admin-service';
 
 interface SidebarNode extends SidebarMenuItem {
   children: SidebarNode[];
@@ -31,10 +32,17 @@ export class AdminScreen implements OnInit {
     private sidebar: SidebarService,
     private auth: Auth,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private adminService : AdminService
   ) {}
-
+ 
   ngOnInit(): void {
+
+    const storedData = localStorage.getItem('user') || sessionStorage.getItem('user');
+    const userData = storedData ? JSON.parse(storedData) : {}
+    this.userName = userData.fullName || 'Guest'
+    this.userRole = this.adminService.getRole() || 'noRole'
+
     this.sidebar.getMyMenu().subscribe({
       next: items => {
         this.menuItems = this.buildMenuTree(items);
@@ -53,6 +61,12 @@ export class AdminScreen implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  sidebarCollapsed = false; 
+
+  toggleSidebar(): void {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
   }
 
   private buildMenuTree(items: SidebarMenuItem[]): SidebarNode[] {

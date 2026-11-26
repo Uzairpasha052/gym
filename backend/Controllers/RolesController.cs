@@ -1,3 +1,4 @@
+using backend.Authorization;
 using backend.DTOs.Roles;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -7,15 +8,22 @@ namespace backend.Controllers;
 
 [ApiController]
 [Route("api/roles")]
-[Authorize(Roles = "Admin")]
 public class RolesController : ControllerBase
 {
     private readonly IRoleService _service;
     public RolesController(IRoleService service) => _service = service;
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> GetAll() => Ok(await _service.GetAllAsync());
 
+    // The Users page needs active roles to populate user assignment forms.
+    [SidebarAuthorize("/users")]
+    [HttpGet("user-options")]
+    public async Task<IActionResult> GetUserOptions() =>
+        Ok((await _service.GetAllAsync()).Where(role => role.IsActive));
+
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] SaveRoleDto dto)
     {
@@ -27,6 +35,7 @@ public class RolesController : ControllerBase
         catch (InvalidOperationException ex) { return Conflict(new { message = ex.Message }); }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] SaveRoleDto dto)
     {
@@ -38,6 +47,7 @@ public class RolesController : ControllerBase
         catch (InvalidOperationException ex) { return Conflict(new { message = ex.Message }); }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

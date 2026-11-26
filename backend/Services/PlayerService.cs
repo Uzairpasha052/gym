@@ -37,6 +37,18 @@ public class PlayerService : IPlayerService
         };
     }
 
+    public async Task<List<PlayerOptionDto>> GetActiveOptionsAsync() =>
+        (await _repository.GetActiveOptionsAsync())
+            .Select(player => new PlayerOptionDto
+            {
+                Id = player.Id,
+                Name = player.Name,
+                Contact = player.Contact,
+                Fee = player.Fee,
+                Status = player.Status
+            })
+            .ToList();
+
     public async Task<PlayerResponseDto?> GetPlayerByIdAsync(int id)
     {
         var player = await _repository.GetByIdAsync(id);
@@ -113,6 +125,16 @@ public class PlayerService : IPlayerService
         player.Status = dto.Status;
         player.UpdatedAt = DateTime.UtcNow;
         player.UpdatedBy = _currentUser.UserId;
+        if(dto.Status.Equals("Active", StringComparison.OrdinalIgnoreCase))
+        {
+            player.IsActive = true;
+            player.IsDeleted = false;
+        }
+        else if (dto.Status.Equals("InActive", StringComparison.OrdinalIgnoreCase))
+        {
+            player.IsActive = false;
+            player.IsDeleted = true;
+        }
 
         var updated = await _repository.UpdateAsync(player);
         if (!updated) return null;
@@ -154,12 +176,13 @@ public class PlayerService : IPlayerService
             player.Age,
             player.Gender,
             player.Fee,
-            player.Status,
+            //player.Status,
             player.IsActive,
         });
 
         player.Status = "InActive";
         player.IsActive = false;
+        player.IsDeleted = true;
         player.UpdatedAt = DateTime.UtcNow;
         player.UpdatedBy = _currentUser.UserId;
 
@@ -173,7 +196,7 @@ public class PlayerService : IPlayerService
             player.Age,
             player.Gender,
             player.Fee,
-            player.Status,
+            //player.Status,
             player.IsActive,
         });
 

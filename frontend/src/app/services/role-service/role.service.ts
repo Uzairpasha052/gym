@@ -14,6 +14,10 @@ export class RoleService {
   {
      return this.http.get<RoleModel[]>(this.url);
   }
+
+  getUserOptions(): Observable<RoleModel[]> {
+    return this.http.get<RoleModel[]>(`${this.url}/user-options`);
+  }
   createRole(name: string): Observable<RoleModel> 
   {
      return this.http.post<RoleModel>(this.url, { name }); 

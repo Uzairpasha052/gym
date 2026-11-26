@@ -11,15 +11,37 @@ export class MembershipService {
 
   constructor(private http: HttpClient) {}
 
+  getAllMemberships(pageNumber = 1, pageSize = 10, searchTerm = '', sortField = '', sortOrder = 1)
+  : Observable<PagedResult<MembershipRecord>> 
+    {
+      return this.http.get<PagedResult<MembershipRecord>>(
+        `${this.apiUrl}/all_memberships`, 
+        { 
+          params: { pageNumber, pageSize, searchTerm, sortField, sortOrder } 
+        });
+    }
+
   purchase(request: CreateMembershipRequest): Observable<MembershipPurchaseResponse> {
     return this.http.post<MembershipPurchaseResponse>(`${this.apiUrl}/purchase`, request);
   }
 
   getPlayerMemberships(playerId: number, pageNumber = 1, pageSize = 10): Observable<PagedResult<MembershipRecord>> {
-    return this.http.get<PagedResult<MembershipRecord>>(`${this.apiUrl}/player/${playerId}`, { params: { pageNumber, pageSize } });
+    return this.http.get<PagedResult<MembershipRecord>>(
+      `${this.apiUrl}/player/${playerId}`, 
+      { 
+        params: { pageNumber, pageSize } 
+      });
   }
 
   getExpiringMembers(days = 7, pageNumber = 1, pageSize = 10): Observable<PagedResult<ExpiringMember>> {
-    return this.http.get<PagedResult<ExpiringMember>>(`${this.apiUrl}/expiring`, { params: { days, pageNumber, pageSize } });
+    return this.http.get<PagedResult<ExpiringMember>>(
+      `${this.apiUrl}/expiring`, 
+      { 
+        params: { days, pageNumber, pageSize } 
+      });
+  }
+
+  deleteMembership(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

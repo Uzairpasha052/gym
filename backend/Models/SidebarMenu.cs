@@ -10,9 +10,6 @@ public class SidebarMenu
 
     public string Icon { get; set; } = string.Empty;
 
-    // Admin or Cash
-    //public string GroupName { get; set; } = string.Empty;
-
     // NULL means this is a parent.
     // A value means this is a child of another menu.
     public int? ParentId { get; set; }

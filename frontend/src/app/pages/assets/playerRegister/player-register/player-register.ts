@@ -46,7 +46,7 @@ export class PlayerRegister {
   }
   closeRegister() {
     this.showRegister = false;
-    this.loadUsers();
+    this.loadPlayers();
   }
 
   users: PlayerModel[] = [];
@@ -61,16 +61,16 @@ export class PlayerRegister {
     private confirmationService: ConfirmationService,
     private cdr: ChangeDetectorRef, 
     
-        private messageService: MessageService
+    private messageService: MessageService
 
   ){}
 
   ngOnInit(){
-    this.loadUsers();
+    this.loadPlayers();
 
   }
 
-  loadUsers(pageNumber = 1, pageSize = this.pageSize): void {
+  loadPlayers(pageNumber = 1, pageSize = this.pageSize): void {
     this.pageSize = pageSize;
     this.getPlayer.getPlayers(pageNumber, pageSize, this.searchTerm, this.sortField, this.sortOrder).subscribe({
       next: (data) => {
@@ -99,7 +99,7 @@ export class PlayerRegister {
       this.sortField = (Array.isArray(event.sortField) ? event.sortField[0] : event.sortField) ?? '';
       this.sortOrder = event.sortOrder ?? 1;
     }
-    this.loadUsers(Math.floor((event.first ?? 0) / pageSize) + 1, pageSize);
+    this.loadPlayers(Math.floor((event.first ?? 0) / pageSize) + 1, pageSize);
   }
 
   confirmDelete(user: any){
@@ -119,10 +119,9 @@ export class PlayerRegister {
 
     this.getPlayer.deletePlayer(id).subscribe({
       next: () => {
-        this.loadUsers();
+        this.loadPlayers();
       }
     });
-
   }
 
   displayEditDialog = false;
@@ -167,7 +166,7 @@ export class PlayerRegister {
 
     this.getPlayer.updatePlayer(this.selectedUser.id, update).subscribe({
       next: () => {
-        this.loadUsers();
+        this.loadPlayers();
         this.displayEditDialog = false;
       },
       error: (error) => {

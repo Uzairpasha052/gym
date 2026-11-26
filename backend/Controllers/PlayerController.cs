@@ -1,3 +1,4 @@
+using backend.Authorization;
 using backend.DTOs.Pagination;
 using backend.DTOs.Player;
 using backend.Interfaces;
@@ -8,7 +9,7 @@ namespace backend.Controllers;
 
 [Route("api/player")]
 [ApiController]
-[Authorize]
+//[Authorize]
 public class PlayerController : ControllerBase
 {
     private readonly IPlayerService _playerService;
@@ -18,6 +19,12 @@ public class PlayerController : ControllerBase
         _playerService = playerService;
     }
  
+    [SidebarAuthorizeAny("/users", "/membership", "/cash/in")]
+    [HttpGet("options")]
+    public async Task<IActionResult> GetActiveOptions() =>
+        Ok(await _playerService.GetActiveOptionsAsync());
+
+    [SidebarAuthorize("/players")]
     [HttpGet]
     public async Task<IActionResult> GetAllPlayers([FromQuery] PaginationRequest request)
     {
@@ -25,6 +32,7 @@ public class PlayerController : ControllerBase
         return Ok(players);
     }
 
+    [SidebarAuthorize("/players")]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetPlayerById(int id)
     {
@@ -36,6 +44,7 @@ public class PlayerController : ControllerBase
         return Ok(player);
     }
 
+    [SidebarAuthorize("/players")]
     [HttpPost]
     public async Task<IActionResult> CreatePlayer(CreatePlayerDto dto)
     {
@@ -43,6 +52,7 @@ public class PlayerController : ControllerBase
         return Ok(player);
     }
 
+    [SidebarAuthorize("/players")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdatePlayer(int id, UpdatePlayerDto dto)
     {
@@ -54,6 +64,7 @@ public class PlayerController : ControllerBase
         return Ok(player);
     }
 
+    [SidebarAuthorize("/players")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeletePlayer(int id)
     {

@@ -37,7 +37,66 @@
 .status-expired { background: #f2f4f7; color: #475467; }
 .status-cancelled { background: #fef3f2; color: #b42318; }
 
+.action-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+:host ::ng-deep .action-btns .p-button {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.table-caption-content {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 0.5rem;
+
+  p-iconfield {
+    width: 100%;
+    max-width: 280px;
+
+    input {
+      width: 100%;
+    }
+  }
+}
+
+:host ::ng-deep .membership-table.p-datatable .p-datatable-thead > tr > th {
+  background: #f8fafc;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .membership-table.p-datatable .p-datatable-tbody > tr > td {
+  padding: 6px 12px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+:host ::ng-deep .membership-table.p-datatable .p-datatable-tbody > tr:hover {
+  background: #f8fafc;
+}
+
+:host ::ng-deep .membership-table.p-datatable .p-datatable-header,
+:host ::ng-deep .membership-table.p-datatable .p-datatable-caption {
+  padding: 0 0 10px 0;
+  background: transparent;
+  border: none;
+}
+
 @media (max-width: 700px) {
   .membership-form-grid { grid-template-columns: 1fr; }
   .history-heading { align-items: flex-start; flex-direction: column; }
+  .table-caption-content {
+    justify-content: stretch;
+    p-iconfield {
+      max-width: 100%;
+    }
+  }
 }

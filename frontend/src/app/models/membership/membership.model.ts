@@ -8,9 +8,12 @@ export interface MembershipRecord {
   durationMonths: number;
   startDate: string;
   endDate: string;
+  fees: number;
+  actualAmount: number;
   finalAmount: number;
   discountAmount: number;
   status: string;
+  name: string
 }
 
 export interface ExpiringMember {

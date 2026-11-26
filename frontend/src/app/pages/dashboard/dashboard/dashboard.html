@@ -1,85 +1,223 @@
-<div class="dashboard">
-    
-    <!-- Background -->
-    <div class="dash_background">
-        <div class="dash_overlay"></div>
+<section class="dashboard-page">
+  <header class="page-heading">
+    <div>
+      <!-- <p class="eyebrow">ASTRIK GYM ACADEMY</p> -->
+      <h1>{{ role === 'member' ? 'My dashboard' : 'Dashboard' }}</h1>
+      <p class="subtitle">
+        {{ today | date:'EEEE, MMMM d, y' }} 
+        <span class="role-pill">{{ summary?.role || role }}</span>
+      </p>
     </div>
+    <div class="heading-mark" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
+  </header>
 
-      <!-- Header -->
-    <header class="dash_header">
-
-        <div class="dash_logo">
-            <img src="images/gym_pic-8.jfif" alt="softronicSys">
-        </div>
-        
-        <div class="dash_userInfo_container">
-            <div class="dash_userInfo">
-                <span style="color: rgb(23, 189, 5); font-weight: bold; margin-bottom: 5px;">Welcome</span>
-                <span> <strong>User Name :</strong> {{userName}} - <strong>{{userRole}}</strong></span>
-            </div>
-            <div class="dash_icon">
-                <span>
-                    <iconify-icon icon="mdi:user"></iconify-icon>
-                </span>
-            </div>
-        </div>
-
-    </header>
-
-    <div class="dash_logout_container">
-        <div class="dash_logout">
-            <span style="color: white;"> | </span>
-            <span>
-                <!-- <a href="#">Logout</a> -->
-                 <button (click)="logOut()">Logout</button>
-            </span>
-            <span style="color: white;"> | </span>
-        </div>
+  @if (loading) {
+    <div class="state-card">
+      <span class="spinner"></span><span>Loading your dashboard...</span>
     </div>
-
-    <div class="dash_hero">
-        <aside class="sidebar">
-            <img src="images/gym_pic-2.jfif" alt="GymKick">
-        <!-- <h2>🌟 Favorites</h2> -->
-        <!-- ⭐ -->
-        </aside>
-
-        <main class="content">
-
-            <div class="title">
-                <span>Uzair Ahmed</span>
-            </div>
-
-            <div class="menu">
-                <div class="menu-item">
-                    <button class="circle dark" type="button" (click)="toggleApps()"
-                            [attr.aria-expanded]="!hideApp" aria-label="Toggle dashboard shortcuts">
-                        <iconify-icon icon="material-symbols:grid-on" class="dark_icon" aria-hidden="true"></iconify-icon>
-                    </button>
-                </div>
-
-                <div class="menu-item-container">
-                    @if (loadingMenu) {
-                        <!-- <p class="menu-error">Loading shortcuts…</p> -->
-                    } @else if (menuError) {
-                        <p class="menu-error">{{ menuError }}</p>
-                    } @else {
-                        @for (item of parentMenus; track item.id) {
-                            <a class="circle light" [class.hide]="hideApp" [routerLink]="item.route" [attr.aria-label]="'Open ' + item.title" [title]="item.title">
-                                <iconify-icon [attr.icon]="iconifyName(item.icon)" aria-hidden="true"></iconify-icon>
-                                <span class="menu-label">{{ item.title }}</span>
-                            </a>
-                        }
-                    }
-                </div>
-            </div>
-        </main>
-
+  } @else if (error) {
+    <div class="state-card error-state">
+      <i class="fa-solid fa-circle-exclamation"></i><span>{{ error }}</span>
     </div>
-    <!-- <footer>
-        <span>V-2.00.2026</span>
-        <!-- <span>Copyright © 2026 softronicSys (Pvt.) Ltd</span>
-        <span>Made by UZAIR</span> 
-    </footer> -->
-
-</div>
+  } @else if (summary; as data) {
+    @if (role === 'member') {
+      <section class="welcome-card">
+        <div>
+          <p class="eyebrow">WELCOME BACK</p>
+          <h2>{{ data.playerName || 'Member' }}</h2>
+          <p>Your membership and activity at a glance.</p>
+        </div>
+        <div class="membership-status">
+          <span>MEMBERSHIP</span>
+          <strong>{{ data.membershipStatus || 'No membership' }}</strong>
+          <small>{{ membershipDaysMessage }}</small>
+        </div>
+      </section>
+      <div class="metric-grid member-metrics">
+        <article class="metric-card accent-blue">
+          <span>Attendance rate</span>
+          <strong>{{ attendanceRate | number:'1.0-1' }}%</strong>
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="attendanceRate"></div>
+          </div>
+        </article>
+        <article class="metric-card">
+          <span>Present</span>
+          <strong>{{ data.attendancePresent ?? 0 }}</strong>
+          <small>of {{ data.attendanceTotal ?? 0 }} recorded days</small>
+        </article>
+        <article class="metric-card">
+          <span>Monthly fee</span>
+          <strong>{{ data.monthlyFee ?? 0 | number : '1.0-2' }}</strong>
+          <small>Current plan</small>
+        </article>
+        <article class="metric-card">
+          <span>Membership ends</span>
+          <strong class="date-value">{{ data.membershipEndDate ? (data.membershipEndDate | date:'MMM d, y':'UTC') : '—' }}</strong>
+          <small>{{ data.membershipStartDate ? 'Started ' + (data.membershipStartDate | date:'MMM d, y':'UTC') : 'No active plan' }}</small>
+        </article>
+      </div>
+      <div class="detail-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">YOUR ACTIVITY</p>
+              <h2>Recent attendance</h2>
+            </div>
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          @if (data.recentAttendance.length) {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of data.recentAttendance; track item.date + item.status) { 
+                    <tr>
+                      <td>{{ item.date | date:'MMM d, y':'UTC' }}</td>
+                      <td>
+                        <span class="status-pill" [class.present]="item.status.toLowerCase() === 'present'">{{ item.status }}</span>
+                      </td>
+                      <td>{{ item.remarks || '—' }}</td>
+                    </tr> }
+                </tbody>
+              </table>
+            </div>
+          } @else { <p class="empty-state">No attendance records yet.</p> }
+        </section>
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PAYMENT HISTORY</p>
+              <h2>Recent payments</h2>
+            </div>
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+          @if (data.recentPayments.length) {
+            <div class="payment-list">
+              @for (payment of data.recentPayments; track payment.date + payment.amount) { 
+                <div class="payment-row">
+                  <span class="payment-icon">
+                    <i class="fa-solid fa-arrow-down"></i>
+                  </span>
+                  <div>
+                    <strong>{{ payment.date | date:'MMM d, y' }}</strong>
+                    <!-- <small>Membership payment</small> -->
+                  </div>
+                  <b>{{ payment.amount | number :'1.0-2' }}</b>
+                </div> 
+              }
+            </div>
+          } @else { <p class="empty-state">No payments recorded yet.</p> }
+        </section>
+      </div>
+    } @else if (role === 'receptionist') {
+      <div class="metric-grid">
+        <article class="metric-card accent-blue">
+          <span>Active players</span>
+          <strong>{{ data.activePlayers ?? 0 }}</strong>
+          <small>Currently registered</small>
+        </article>
+        <article class="metric-card accent-green">
+          <span>Present today</span>
+          <strong>{{ data.presentToday ?? 0 }}</strong>
+          <small>Attendance marked present</small>
+        </article>
+        <article class="metric-card accent-orange">
+          <span>Absent today</span>
+          <strong>{{ data.absentToday ?? 0 }}</strong>
+          <small>Attendance marked absent</small>
+        </article>
+        <article class="metric-card accent-purple">
+          <span>Unmarked today</span>
+          <strong>{{ data.unmarkedToday ?? 0 }}</strong>
+          <small>Awaiting attendance</small>
+        </article>
+      </div>
+      <section class="panel cash-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">TODAY'S OPERATIONS</p>
+            <h2>Cash summary</h2>
+          </div>
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div class="cash-grid">
+          <div class="cash-item income">
+            <span>Cash in</span>
+            <strong>{{ data.cashInToday ?? 0 | number :'1.0-2' }}</strong>
+          </div>
+          <div class="cash-item expense">
+            <span>Cash out</span>
+            <strong>{{ data.cashOutToday ?? 0 | number :'1.0-2' }}</strong>
+          </div>
+        </div>
+      </section>
+    } @else {
+      <div class="metric-grid">
+        <article class="metric-card accent-blue">
+          <span>Active users</span>
+          <strong>{{ data.activeUsers ?? 0 }}</strong>
+          <small>Accounts in the system</small>
+        </article>
+        <article class="metric-card accent-green">
+          <span>Active players</span>
+          <strong>{{ data.activePlayers ?? 0 }}</strong>
+          <small>Currently registered</small>
+        </article>
+        <article class="metric-card accent-purple">
+          <span>Active memberships</span>
+          <strong>{{ data.activeMemberships ?? 0 }}</strong>
+          <small>Current memberships</small>
+        </article>
+        <article class="metric-card accent-orange">
+          <span>Expiring soon</span>
+          <strong>{{ data.membershipsExpiringSoon ?? 0 }}</strong>
+          <small>Memberships nearing expiry</small>
+        </article>
+      </div>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">THIS MONTH</p>
+            <h2>Cash summary</h2>
+          </div>
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div class="cash-grid">
+          <div class="cash-item income">
+            <span>Cash in</span>
+            <strong>{{ data.cashInThisMonth ?? 0 | number :'1.0-2' }}</strong>
+          </div>
+          <div class="cash-item expense">
+            <span>Cash out</span>
+            <strong>{{ data.cashOutThisMonth ?? 0 | number :'1.0-2' }}</strong>
+          </div>
+        </div>
+      </section>
+      <div class="metric-grid operations-grid">
+        <article class="metric-card">
+          <span>Present today</span>
+          <strong>{{ data.presentToday ?? 0 }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Absent today</span>
+          <strong>{{ data.absentToday ?? 0 }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Cash in today</span>
+          <strong>{{ data.cashInToday ?? 0 | number :'1.0-2' }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Cash out today</span>
+          <strong>{{ data.cashOutToday ?? 0 | number :'1.0-2' }}</strong>
+        </article>
+      </div>
+    }
+  }
+</section>

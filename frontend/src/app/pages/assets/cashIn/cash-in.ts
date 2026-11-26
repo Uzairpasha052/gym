@@ -9,7 +9,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { CashInModel, CashInListModel } from '../../../models/CashFlow/cashIn.model';
-import { PlayerModel } from '../../../models/player/player.model';
+import { PlayerOptionModel } from '../../../models/player/player.model';
 import { CashService } from '../../../services/cashFlowService/cash-service';
 import { PlayerService } from '../../../services/playerService/player';
 
@@ -23,11 +23,13 @@ import { PlayerService } from '../../../services/playerService/player';
 })
 export class CashIn implements OnInit {
   form!: FormGroup;
-  players: PlayerModel[] = [];
+  players: PlayerOptionModel[] = [];
   records: CashInListModel[] = [];
   selectedMonth = new Date();
   totalRecords = 0;
   pageSize = 10;
+  sortField = 'paymentDate';
+  sortOrder = -1;
   saving = false;
   loadingRecords = false;
   invalidSelectedFee = false;
@@ -50,9 +52,9 @@ export class CashIn implements OnInit {
   }
 
   loadPlayers(): void {
-    this.playerService.getPlayers(1, 100).subscribe({
+    this.playerService.getPlayerOptions().subscribe({
       next: response => {
-        this.players = response.items.filter(player => player.status?.toLowerCase() === 'active');
+        this.players = response;
         this.cdr.detectChanges();
       },
       error: error => this.showError(error, 'Unable to load players.')
@@ -77,7 +79,7 @@ export class CashIn implements OnInit {
     this.pageSize = pageSize;
     this.loadingRecords = true;
     this.cashService.GetAllCashIn(this.selectedMonth.getFullYear(), 
-      this.selectedMonth.getMonth() + 1, pageNumber, pageSize).subscribe({
+      this.selectedMonth.getMonth() + 1, pageNumber, pageSize, this.sortField, this.sortOrder).subscribe({
         next: response => {
           this.records = response.items;
           this.totalRecords = response.totalCount;
@@ -96,10 +98,25 @@ export class CashIn implements OnInit {
 
   onPage(event: TableLazyLoadEvent): void {
     const size = event.rows ?? this.pageSize;
+    if (event.sortField !== undefined) {
+      this.sortField = (Array.isArray(event.sortField) ? event.sortField[0] : event.sortField) ?? '';
+      this.sortOrder = event.sortOrder ?? 1;
+    }
     this.loadRecords(Math.floor((event.first ?? 0) / size) + 1, size);
   }
 
   onMonthChange(): void { this.loadRecords(); }
+
+  isMembershipPayment(cashIn: CashInListModel): boolean {
+    if (cashIn.membershipId != null) return true;
+    if (!cashIn.coverageStartDate || !cashIn.coverageEndDate) return false;
+
+    // Membership purchases cover at least three months; regular cash-ins cover 30 days.
+    const start = Date.parse(`${cashIn.coverageStartDate}T00:00:00Z`);
+    const end = Date.parse(`${cashIn.coverageEndDate}T00:00:00Z`);
+    const coveredDays = (end - start) / 86_400_000 + 1;
+    return Number.isFinite(coveredDays) && coveredDays > 30;
+  }
 
   save(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }

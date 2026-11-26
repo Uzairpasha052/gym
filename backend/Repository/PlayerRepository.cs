@@ -50,6 +50,12 @@ public class PlayerRepository(AppDbContext context) : IPlayerRepository
         };
     }
 
+    public Task<List<Player>> GetActiveOptionsAsync() => context.Players
+        .AsNoTracking()
+        .Where(player => player.IsActive && !player.IsDeleted && player.Status == "Active")
+        .OrderBy(player => player.Name)
+        .ToListAsync();
+
     public Task<Player?> GetByIdAsync(int id) => context.Players
         .FirstOrDefaultAsync(p => p.Id == id);
 

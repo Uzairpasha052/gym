@@ -18,6 +18,12 @@ public class MembershipRepository : IMembershipRepository
         _context = context;
     }
 
+    public Task<PlayerMembership?> GetByIdAsync(int id)
+    {
+        return _context.PlayerMemberships
+            .FirstOrDefaultAsync(m => m.Id == id);
+    }
+
     public Task<Player?> GetPlayerByIdAsync(int playerId)
     {
         return _context.Players
@@ -33,6 +39,8 @@ public class MembershipRepository : IMembershipRepository
             .AsNoTracking()
             .Where(m =>
                 m.PlayerId == playerId &&
+                m.IsActive &&
+                !m.IsDeleted &&
                 m.Status != "Cancelled")
             .OrderByDescending(m => m.EndDate)
             .ThenByDescending(m => m.Id)
@@ -75,7 +83,7 @@ public class MembershipRepository : IMembershipRepository
     {
         var query = _context.PlayerMemberships
             .AsNoTracking()
-            .Where(m => m.PlayerId == playerId)
+            .Where(m => m.PlayerId == playerId && m.IsActive && !m.IsDeleted)
             .OrderByDescending(m => m.StartDate);
         var page = Math.Max(1, request.PageNumber);
         var size = Math.Clamp(request.PageSize, 1, 100);
@@ -116,4 +124,57 @@ public class MembershipRepository : IMembershipRepository
             PageSize = size
         };
     }
+
+    public async Task<bool> UpdateAsync(PlayerMembership member)
+    {
+        _context.PlayerMemberships.Update(member);
+        return await _context.SaveChangesAsync() > 0;
+    }
+
+
+    public async Task<PagedResult<PlayerMembership>> GetAllAsync(PaginationRequest request)
+    {
+        int pageNumber = Math.Max(1, request.PageNumber);
+        int pageSize = Math.Clamp(request.PageSize, 1, 100);
+
+        IQueryable<PlayerMembership> query = _context
+            .PlayerMemberships
+            .AsNoTracking()
+            .Include(p => p.Player);
+        var search = request.SearchTerm?.Trim();
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(p => p.Player.Name.Contains(search) || p.Status.Contains(search));
+
+        var descending = request.SortOrder < 0;
+        query = (request.SortField?.Trim().ToLowerInvariant()) switch
+        {
+            "name" or "playername" => descending ? query.OrderByDescending(p => p.Player.Name) : query.OrderBy(p => p.Player.Name),
+            "durationmonths" or "duration" => descending ? query.OrderByDescending(p => p.DurationMonths) : query.OrderBy(p => p.DurationMonths),
+            "startdate" => descending ? query.OrderByDescending(p => p.StartDate) : query.OrderBy(p => p.StartDate),
+            "enddate" => descending ? query.OrderByDescending(p => p.EndDate) : query.OrderBy(p => p.EndDate),
+            "status" => descending ? query.OrderByDescending(p => p.Status) : query.OrderBy(p => p.Status),
+            "monthlyfee" or "fees" => descending ? query.OrderByDescending(p => p.MonthlyFee) : query.OrderBy(p => p.MonthlyFee),
+            "actualamount" or "originalamount" => descending ? query.OrderByDescending(p => p.OriginalAmount) : query.OrderBy(p => p.OriginalAmount),
+            "discountamount" or "discount" => descending ? query.OrderByDescending(p => p.DiscountAmount) : query.OrderBy(p => p.DiscountAmount),
+            "finalamount" or "paid" => descending ? query.OrderByDescending(p => p.FinalAmount) : query.OrderBy(p => p.FinalAmount),
+            "createdat" => descending ? query.OrderByDescending(p => p.CreatedAt) : query.OrderBy(p => p.CreatedAt),
+            _ => descending ? query.OrderByDescending(p => p.StartDate) : query.OrderBy(p => p.StartDate)
+        };
+
+        int totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedResult<PlayerMembership>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
 }

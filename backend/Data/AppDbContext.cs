@@ -60,31 +60,31 @@ public class AppDbContext : DbContext {
             // =====================================================
 
             modelBuilder.Entity<AuditLog>(entity =>
-                {
-                    entity.ToTable("AuditLogs");
+            {
+                entity.ToTable("AuditLogs");
 
-                    entity.HasKey(a => a.Id);
+                entity.HasKey(a => a.Id);
 
-                    entity.Property(a => a.Action)
-                        .HasMaxLength(50)
-                        .IsRequired();
+                entity.Property(a => a.Action)
+                    .HasMaxLength(50)
+                    .IsRequired();
 
-                    entity.Property(a => a.EntityName)
-                        .HasMaxLength(100)
-                        .IsRequired();
+                entity.Property(a => a.EntityName)
+                    .HasMaxLength(100)
+                    .IsRequired();
 
-                    entity.Property(a => a.EntityId)
-                        .HasMaxLength(100);
+                entity.Property(a => a.EntityId)
+                    .HasMaxLength(100);
 
-                    entity.Property(a => a.Timestamp)
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                entity.Property(a => a.Timestamp)
+                    .HasColumnType("datetime2")
+                    .HasDefaultValueSql("SYSUTCDATETIME()");
 
-                    entity.HasOne(a => a.User)
-                        .WithMany()
-                        .HasForeignKey(a => a.UserId)
-                        .OnDelete(DeleteBehavior.SetNull);
-                });
+                entity.HasOne(a => a.User)
+                    .WithMany()
+                    .HasForeignKey(a => a.UserId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
 
 
             // =====================================================
@@ -185,31 +185,6 @@ public class AppDbContext : DbContext {
             entity.HasIndex(x => new { x.ParentId, x.DisplayOrder });
         });
 
-        //modelBuilder.Entity<SidebarMenu>(entity =>
-        //{
-        //    entity.HasKey(x => x.Id);
-
-        //    entity.Property(x => x.Title)
-        //        .HasMaxLength(100)
-        //        .IsRequired();
-
-        //    entity.Property(x => x.Route)
-        //        .HasMaxLength(200)
-        //        .IsRequired();
-
-        //    entity.Property(x => x.Icon)
-        //        .HasMaxLength(150);
-
-        //    entity.HasOne(x => x.Parent)
-        //        .WithMany(x => x.Children)
-        //        .HasForeignKey(x => x.ParentId)
-        //        .OnDelete(DeleteBehavior.Restrict);
-
-        //    entity.HasIndex(x => new { x.ParentId, x.DisplayOrder });
-        //});
-
-        // Role Sidebar Menu Configuration
-
         modelBuilder.Entity<RoleSidebarMenu>(entity =>
         {
             entity.ToTable("RoleSidebarMenus");
@@ -244,23 +219,7 @@ public class AppDbContext : DbContext {
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(x => new { x.UserId, x.SidebarMenuId }).IsUnique();
         });
-        //modelBuilder.Entity<RoleSidebarMenu>(entity =>
-        //{
-        //    entity.HasKey(x => x.Id);
-
-        //    entity.HasOne(x => x.Role)
-        //        .WithMany()
-        //        .HasForeignKey(x => x.RoleId)
-        //        .OnDelete(DeleteBehavior.NoAction);
-
-        //    entity.HasOne(x => x.SidebarMenu)
-        //        .WithMany(x => x.RoleSidebarMenus)
-        //        .HasForeignKey(x => x.SidebarMenuId)
-        //        .OnDelete(DeleteBehavior.Cascade);
-
-        //    entity.HasIndex(x => new { x.RoleId, x.SidebarMenuId })
-        //        .IsUnique();
-        //});
+        
 
     }
 

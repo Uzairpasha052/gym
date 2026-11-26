@@ -1,16 +1,31 @@
 <div class="main_container">
-  <div class="hero_section">
-    
-    <header class="logo_section">
-      <div class="hero_img_1"><img src="images/gym-logo.png" alt="Gym logo"></div>
-      <div class="hero_img_3">
-        <button type="button" (click)="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
-        <img src="images/gym_pic-8.jfif" alt="Gym">
-      </div>
-    </header>
+  <div class="dashboard_layout">
 
-    <div class="admin-container">
-      <aside class="sidebar" aria-label="Main navigation">
+    <aside class="sidebar"  [class.collapsed]="sidebarCollapsed"> 
+      <!-- aria-label="Main navigation"> -->
+      <div class="sidebar_logo">
+        <img src="images/gym-logo.png" alt="Astrik Gym">
+
+         <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+          [attr.title]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+
+          <i
+            class="pi"
+            [class.pi-angle-left]="!sidebarCollapsed"
+            [class.pi-angle-right]="sidebarCollapsed">
+          </i>
+
+        </button>
+      </div>
+
+      <nav class="sidebar_nav">
+
+        <div class="sidebar_section_label">MAIN MENU</div>
+
         @if (loadingMenu) {
           <p class="sidebar-message">Loading navigation...</p>
         } @else if (menuError) {
@@ -20,7 +35,9 @@
         } @else {
           @for (item of menuItems; track item.id) {
             @if (item.children.length || item.isGroup) {
-              <button type="button" class="sidebar-group-button" [class.active]="isGroupActive(item)" [attr.aria-expanded]="isExpanded(item)" (click)="toggleGroup(item)">
+              <button type="button" class="sidebar-group-button" 
+                [class.active]="isGroupActive(item)" [attr.aria-expanded]="isExpanded(item)"
+                [attr.title]="sidebarCollapsed ? item.title : null" (click)="toggleGroup(item)">
                 @if (isFontIcon(item.icon)) {
                   <i [class]="item.icon" aria-hidden="true"></i>
                 } @else {
@@ -32,7 +49,10 @@
               @if (isExpanded(item)) {
                 <div class="sidebar-children">
                   @for (child of item.children; track child.id) {
-                    <button [routerLink]="routeFor(child)" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                    <button   type="button"
+                      [routerLink]="routeFor(child)" routerLinkActive="active" 
+                      [routerLinkActiveOptions]="{ exact: true }" 
+                      [attr.title]="sidebarCollapsed ? child.title : null">
                       @if (isFontIcon(child.icon)) {
                         <i [class]="child.icon" aria-hidden="true"></i>
                       } @else {
@@ -44,7 +64,8 @@
                 </div>
               }
             } @else if (item.route) {
-              <button [routerLink]="routeFor(item)" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+              <button type="button" [routerLink]="routeFor(item)" routerLinkActive="active" 
+                [routerLinkActiveOptions]="{ exact: true }" [attr.title]="sidebarCollapsed ? item.title : null">
                 @if (isFontIcon(item.icon)) {
                   <i [class]="item.icon" aria-hidden="true"></i>
                 } @else {
@@ -56,19 +77,75 @@
           }
         }
 
-        <div class="dash_userInfo_container">
-            <div class="dash_userInfo">
-                <span style="color: rgb(23, 189, 5); font-weight: bold; margin-bottom: 5px;">Welcome</span>
-                <span> <strong>User Name :</strong> {{userName}} - <strong>{{userRole}}</strong></span>
-            </div>
-            <div class="dash_icon">
-                <span>
-                    <iconify-icon icon="mdi:user"></iconify-icon>
-                </span>
-            </div>
+      </nav>
+      
+
+      <!-- COMPACT USER PROFILE -->
+      <div class="sidebar_user">
+
+        <div class="user_avatar">
+          <img src="images/gym_pic-9.png" alt="User">
         </div>
 
-      </aside>
+        <div class="user_details">
+          <strong>{{ userName }}</strong>
+          <span>{{ userRole }}</span>
+        </div>
+
+        <div class="user-menu-icon">
+          <iconify-icon icon="mdi:account-circle-outline">
+          </iconify-icon>
+        </div>
+
+      </div>
+      <!-- <div class="sidebar_user">
+          <div class="dash_userInfo">
+              <span style="color: rgb(23, 189, 5); font-weight: bold; margin-bottom: 5px;">Welcome</span>
+              <span> <strong>User Name :</strong> {{userName}} - <strong>{{userRole}}</strong></span>
+          </div>
+          <div class="dash_icon">
+              <span>
+                  <iconify-icon icon="mdi:user"></iconify-icon>
+              </span>
+          </div>
+      </div> -->
+
+    </aside>
+    
+    <!-- <header class="logo_section">
+      <div class="hero_img_1"><img src="images/gym-logo.png" alt="Gym logo"></div>
+      <div class="hero_img_3">
+        <button type="button" (click)="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        <img src="images/gym_pic-8.jfif" alt="Gym">
+      </div>
+    </header> -->
+
+    <div class="admin_section">
+      <header class="dashboard-header">
+
+        <div class="header_left">
+          <h2>Astrik Gym Academy</h2>
+          <span>Management System</span>
+        </div>
+
+        <div class="header_right">
+
+          <button
+            type="button"
+            class="logout_btn"
+            (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              Logout
+          </button>
+
+          <!-- <img
+            src="images/gym_pic-8.jfif"
+            alt="Gym"
+            class="header-gym-image"> -->
+
+        </div>
+      
+      </header>
 
       <main class="content">
         <router-outlet></router-outlet>

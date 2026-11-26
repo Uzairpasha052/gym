@@ -175,6 +175,11 @@
                         <p-sortIcon field="amount"></p-sortIcon>
                     </th>
 
+                    <th pSortableColumn="membershipId">
+                        Payment Type
+                        <p-sortIcon field="membershipId"></p-sortIcon>
+                    </th>
+
                     <th pSortableColumn="paymentDate">
                         Payment Date
                         <p-sortIcon field="paymentDate"></p-sortIcon>
@@ -198,6 +203,13 @@
                     </td>
 
                     <td>
+                        <span class="payment-type-badge" [class.membership-badge]="isMembershipPayment(cashIn)"
+                            [class.monthly-badge]="!isMembershipPayment(cashIn)">
+                            {{ isMembershipPayment(cashIn) ? 'Membership' : 'Monthly' }}
+                        </span>
+                    </td>
+
+                    <td>
                         {{ cashIn.paymentDate | date:'dd/MM/yyyy' }}
                     </td>
                 </tr>
@@ -206,7 +218,7 @@
 
             <ng-template pTemplate="emptymessage">
                 <tr>
-                    <td colspan="3" class="empty-message">
+                    <td colspan="4" class="empty-message">
                         No cash in records found.
                     </td>
                 </tr>

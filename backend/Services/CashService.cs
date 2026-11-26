@@ -134,9 +134,10 @@ public class CashService : ICashService
             {
                 Id = c.Id,
                 PlayerId = c.PlayerId,
-                PlayerName = c.Player.Name,
+                PlayerName = c.Player?.Name ?? string.Empty,
                 Amount = c.Amount,
                 PaymentDate = c.PaymentDate,
+                MembershipId = c.MembershipId,
                 CoverageStartDate = c.CoverageStartDate,
                 CoverageEndDate = c.CoverageEndDate
             }).ToList(),

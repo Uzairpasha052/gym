@@ -1,14 +1,15 @@
+using backend.Authorization;
+using backend.DTO.Attendance;
+using backend.DTOs.Pagination;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using backend.DTO.Attendance;
-using backend.DTOs.Pagination;
 
 namespace backend.Controllers;
 
 [Route("api/attendance")]
 [ApiController]
-[Authorize]
+//[Authorize]
 public class AttendanceController : ControllerBase
 {
     private readonly IAttendanceService _attendanceService;
@@ -19,6 +20,7 @@ public class AttendanceController : ControllerBase
     }
 
     // Load today's attendance page
+    [SidebarAuthorize("/take-attendance")]
     [HttpGet("today")]
     public async Task<IActionResult> GetTodayAttendance([FromQuery] PaginationRequest request)
     {
@@ -28,6 +30,7 @@ public class AttendanceController : ControllerBase
     }
 
     // Save today's attendance
+    [SidebarAuthorize("/take-attendance")]
     [HttpPost("save")]
     public async Task<IActionResult> SaveAttendance([FromBody] List<MarkAttendanceDto> dto)
     {
@@ -41,6 +44,7 @@ public class AttendanceController : ControllerBase
 
 
     // Attendance history for a calendar month (defaults to current month)
+    [SidebarAuthorize("/attendance")]
     [HttpGet("history")]
     public async Task<IActionResult> GetAttendanceHistory(
         [FromQuery] int? year,
@@ -52,6 +56,7 @@ public class AttendanceController : ControllerBase
         return Ok(result);
     }
 
+    [SidebarAuthorize("/attendance")]
     [HttpGet("history/summary")]
     public async Task<IActionResult> GetAttendanceSummary(
         [FromQuery] string playerName,
@@ -65,6 +70,7 @@ public class AttendanceController : ControllerBase
     }
 
     // Individual player attendance history
+    [SidebarAuthorize("/attendance")]
     [HttpGet("player/{playerId}")]
     public async Task<IActionResult> GetPlayerAttendanceHistory(int playerId)
     {
@@ -74,7 +80,8 @@ public class AttendanceController : ControllerBase
     }
 
     // Update attendance (Admin only)
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
+    [SidebarAuthorize("/attendance")]
     [HttpPut("update/{id}")]
     public async Task<IActionResult> UpdateAttendance(
         int id, [FromBody] UpdateAttendanceDto dto)

@@ -1,15 +1,18 @@
-using Microsoft.AspNetCore.Mvc;
-using backend.Interfaces;
+using backend.Authorization;
 //using Microsoft.AspNetCore.Identity.Data;
 using backend.DTOs;
-using Microsoft.AspNetCore.Authorization;
 using backend.DTOs.Pagination;
+using backend.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers;
 
 // [Authorize]
 [ApiController]
 [Route("api/users")]
+[SidebarAuthorize("/users")]
+
 public class UserController : ControllerBase
 {
     private readonly IUserService _userService;
@@ -20,7 +23,7 @@ public class UserController : ControllerBase
     }
 
     //get Users 
-    [Authorize]
+    //[Authorize]
     [HttpGet("allUsers")]
     public async Task<IActionResult> GetAllUsers([FromQuery] PaginationRequest request)
     {
@@ -30,7 +33,7 @@ public class UserController : ControllerBase
     }
 
     //delete User
-    [Authorize]
+    //[Authorize]
     [HttpDelete("deleteUser/{id}")]
     public async Task<IActionResult> DeleteUser(int id)
     {
@@ -43,7 +46,6 @@ public class UserController : ControllerBase
     }
 
     //Update User
-    [Authorize]
     [HttpPut("updateUser/{id}")]
     public async Task<IActionResult> UpdateUser(int id, [FromBody] UpdateUserDto dto)
     {

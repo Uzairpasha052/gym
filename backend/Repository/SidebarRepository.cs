@@ -6,16 +6,19 @@ using backend.Models;
 //using global::backend.Models;
 //using global::backend.Repo_Interface;
 using Microsoft.EntityFrameworkCore;
+using backend.Helper;
 
 namespace backend.Repository;
 
 public class SidebarRepository : ISidebarRepository
 {
     private readonly AppDbContext _context;
+    private CurrentUserService _userService;
 
-    public SidebarRepository(AppDbContext context)
+    public SidebarRepository(AppDbContext context, CurrentUserService userService)
     {
         _context = context;
+        _userService = userService;
     }
 
     public async Task<List<SidebarMenu>> GetParentMenusByRoleIdAsync(int roleId)
@@ -181,6 +184,22 @@ public class SidebarRepository : ISidebarRepository
         .Select(assignment => assignment.UserId)
         .ToListAsync();
 
+    public async Task<Dictionary<int, string>> GetRoleNamesByIdsAsync(List<int> roleIds)
+    {
+        var distinctIds = roleIds.Distinct().ToList();
+        return await _context.Roles
+            .Where(role => distinctIds.Contains(role.Id))
+            .ToDictionaryAsync(role => role.Id, role => role.Name);
+    }
+
+    public async Task<Dictionary<int, string>> GetUserNamesByIdsAsync(List<int> userIds)
+    {
+        var distinctIds = userIds.Distinct().ToList();
+        return await _context.Users
+            .Where(user => distinctIds.Contains(user.Id))
+            .ToDictionaryAsync(user => user.Id, user => user.FullName);
+    }
+
     public async Task AssignRolesAsync(int menuId, List<int> roleIds)
     {
         var existingAssingnments = await _context.RoleSidebarMenus
@@ -212,7 +231,9 @@ public class SidebarRepository : ISidebarRepository
         var assignments = userIds.Distinct().Select(userId => new UserSidebarMenu
         {
             SidebarMenuId = menuId,
-            UserId = userId
+            UserId = userId,
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = _userService.UserId
         });
         await _context.UserSidebarMenus.AddRangeAsync(assignments);
         await _context.SaveChangesAsync();

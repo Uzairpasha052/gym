@@ -1,4 +1,5 @@
-﻿using backend.Helper;
+﻿using backend.Authorization;
+using backend.Helper;
 using backend.Interface;
 using backend.Interfaces;
 using backend.Jwt;
@@ -7,6 +8,7 @@ using backend.Repository;
 using backend.Service;
 using backend.Services;
 using backend.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace backend.Extensions;
 
@@ -44,8 +46,14 @@ public static class Dependencies
 
         //Helper
         services.AddScoped<CurrentUserService>();
-
         services.AddHttpContextAccessor();
+
+        // Dynamic sidebar authorization
+        services.AddAuthorization();
+
+        services.AddSingleton<IAuthorizationPolicyProvider, SidebarMenuPolicyProvider>();
+
+        services.AddScoped<IAuthorizationHandler, SidebarMenuAuthorizationHandler>();
 
         return services;
     }

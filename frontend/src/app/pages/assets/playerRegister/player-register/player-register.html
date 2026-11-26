@@ -1,29 +1,12 @@
 
 <header class="user-header">
 
-<div>
-    <h2>Member Control</h2>
-    <p>Manage Members for the Gym.</p>
-</div>
-
-<button pButton type="button" label="Add Member" icon="pi pi-user-plus"
-    (click)="openRegister()">
-</button>
-@if(showRegister)
-{
-    <app-player-register-pop-up
-        (close)="closeRegister()">
-    </app-player-register-pop-up>
-}
-
-</header>
-
-
-<!-- Register User -->
-<!-- <div class="add-user-container">
-    <button (click)="openRegister()" class="add-user-btn">
-        <iconify-icon icon="mdi:account-plus-outline" class="register_logo"></iconify-icon>
-        Add Member
+    <div>
+        <h2>Member Control</h2>
+        <p>Manage Members for the Gym.</p>
+    </div>
+    <button pButton type="button" label="Add Member" icon="pi pi-user-plus"
+        (click)="openRegister()">
     </button>
     @if(showRegister)
     {
@@ -31,7 +14,8 @@
             (close)="closeRegister()">
         </app-player-register-pop-up>
     }
-</div>  -->
+
+</header>
 
 <!-- display User -->
 <div class="user_pdata">

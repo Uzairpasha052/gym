@@ -144,10 +144,14 @@
         <section class="access-choice-group" aria-labelledby="sidebarRolesLabel">
           <label id="sidebarRolesLabel">Roles</label>
           <div class="access-choice-list">
-            @for (role of roles; track role.id) {
-              <label class="access-choice"><input type="checkbox" [checked]="sidebarForm.roleIds.includes(role.id)" (change)="toggleRole(role.id, $event)" /><span>{{ role.name }}</span></label>
+            @for (role of activeRoles; track role.id) {
+              <label class="access-choice">
+                <input type="checkbox" [checked]="sidebarForm.roleIds.includes(role.id)" 
+                  (change)="toggleRole(role.id, $event)" />
+                  <span>{{ role.name }}</span>
+              </label>
             }
-            @if (roles.length === 0 && !loading) { <small>No roles available.</small> }
+            @if (activeRoles.length === 0 && !loading) { <small>No active roles available.</small> }
           </div>
           @if (loadError) { <small class="role-load-error">{{ loadError }}</small> }
         </section>

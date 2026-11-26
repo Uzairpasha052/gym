@@ -148,24 +148,4 @@ public class SidebarController : ControllerBase
         return Ok(new { message = result.Message });
     }
 
-
-    //[HttpGet("my-menu")]
-    //public async Task<IActionResult> GetMyMenu()
-    //{
-    //    var roleIdClaim = User.Claims
-    //        .FirstOrDefault(claim => string.Equals(claim.Type, "RoleId", StringComparison.OrdinalIgnoreCase))
-    //        ?.Value;
-
-    //    if (!int.TryParse(roleIdClaim, out int roleId))
-    //    {
-    //        return Unauthorized(new
-    //        {
-    //            message = "User role information not found in token."
-    //        });
-    //    }
-
-    //    var menus = await _service.GetMenusByRoleIdAsync(roleId);
-
-    //    return Ok(menus);
-    //}
 }

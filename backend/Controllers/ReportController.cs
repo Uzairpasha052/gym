@@ -1,14 +1,17 @@
+using backend.Authorization;
+using backend.Report;
+using backend.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using backend.Services.Interfaces;
 using QuestPDF.Fluent;
-using backend.Report;
 
 namespace backend.Controllers;
 
 [Route("api/reports")]
 [ApiController]
-[Authorize]
+//[Authorize]
+[SidebarAuthorize("/reports")]
+
 public class ReportController : ControllerBase
 {
     private readonly IReportService _reportService;
@@ -18,7 +21,6 @@ public class ReportController : ControllerBase
         _reportService = reportService;
     }
 
-    [Authorize(Roles = "Admin")]
     [HttpGet("player-record")]
     public async Task<IActionResult> GetPlayerRecordReport(
         [FromQuery] string status = "all")
@@ -38,7 +40,6 @@ public class ReportController : ControllerBase
         // return Ok(players);
     }
 
-    [Authorize(Roles = "Admin")]
     [HttpGet("player-reason")]
     public async Task<IActionResult> GetPlayerReasonReport()
     {
@@ -55,7 +56,6 @@ public class ReportController : ControllerBase
         // return Ok(players);
     }
 
-    [Authorize(Roles ="Admin")]
     [HttpGet("attendance-record")]
     public async Task<IActionResult> GetAttendanceReport(
         [FromQuery] DateOnly startDate,

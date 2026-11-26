@@ -18,7 +18,7 @@ import { ToastModule } from 'primeng/toast';
 import { RoleModel } from '../../../models/role.model';
 import { RoleService } from '../../../services/role-service/role.service';
 import { PlayerService } from '../../../services/playerService/player';
-import { PlayerModel } from '../../../models/player/player.model';
+import { PlayerOptionModel } from '../../../models/player/player.model';
 import { Checkbox } from 'primeng/checkbox';
 
 @Component({
@@ -45,7 +45,7 @@ export class Users implements OnInit {
   displayEditDialog = false;
   selectedUser: any = {};
   roles: RoleModel[] = [];
-  players: PlayerModel[] = [];
+  players: PlayerOptionModel[] = [];
 
   constructor(
     private userService: UserService,
@@ -58,8 +58,11 @@ export class Users implements OnInit {
 
   ngOnInit(): void {
     this.loadUsers();
-    this.roleService.getRoles().subscribe({
-      next: roles => { this.roles = roles; this.cdr.detectChanges(); },
+    this.roleService.getUserOptions().subscribe({
+      next: roles => { 
+        this.roles = roles; 
+        this.cdr.detectChanges(); 
+      },
       error: error => this.showError(error, 'Unable to load roles.')
     });
     this.loadPlayers();
@@ -118,10 +121,10 @@ export class Users implements OnInit {
   }
 
   private loadPlayers(): void {
-    this.playerService.getPlayers(1, 100).subscribe(
+    this.playerService.getPlayerOptions().subscribe(
       {
          next: result => {
-           this.players = result.items.filter(player => player.status === 'Active'); 
+           this.players = result;
            this.cdr.detectChanges(); 
           } 
       });

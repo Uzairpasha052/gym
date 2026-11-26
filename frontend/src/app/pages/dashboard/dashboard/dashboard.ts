@@ -1,68 +1,67 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { Auth } from '../../../services/authService/auth';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AdminService } from '../../../services/adminService/admin-service';
-import { SidebarMenuItem } from '../../../models/sidebar-menu.model';
-import { SidebarService } from '../../../services/sidebarService/sidebar.service';
+import { DashboardService, DashboardSummary } from '../../../services/dashboardService/dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss',
+  styleUrl: './dashboard.scss'
 })
 export class Dashboard implements OnInit {
-  constructor(private auth: Auth, private sidebar: SidebarService, private adminService: AdminService) {}
+  role = '';
+  summary: DashboardSummary | null = null;
+  loading = true;
+  error = '';
+  today = new Date();
 
-  hideApp = true;
-  parentMenus: SidebarMenuItem[] = [];
-  loadingMenu = true;
-  menuError = '';
+  constructor(
+    private admin: AdminService,
+    private dashboard: DashboardService,
+    private changeDetector: ChangeDetectorRef
+  ) {}
 
-  toggleApps(): void {
-    this.hideApp = !this.hideApp;
-  }
-
-  iconifyName(icon: string): string {
-    const value = icon?.trim();
-    if (!value) return 'material-symbols:apps';
-    if (value.includes(':')) return value;
-
-    const tokens = value.split(/\s+/);
-    const iconClass = tokens.find(token => /^fa-[a-z0-9-]+$/i.test(token) && !['fa-solid', 'fa-regular', 'fa-brands', 'fa-classic'].includes(token));
-    if (!iconClass) return 'material-symbols:apps';
-
-    const iconName = iconClass.replace(/^fa-/, '');
-    const collection = tokens.includes('fa-brands') ? 'fa6-brands'
-      : tokens.includes('fa-regular') && iconName !== 'user' ? 'fa6-regular'
-      : 'fa6-solid';
-    return `${collection}:${iconName}`;
-  }
-
-  logOut(): void{
-    this.auth.logout();
-    // this.router.navigate(['/']);
-  }
-
-
-  userName: string = '';
-  userRole:string = '';
   ngOnInit(): void {
-    const storedData = localStorage.getItem('user') || sessionStorage.getItem('user')
-    const userData = storedData ? JSON.parse(storedData) : {};
-    this.userName = userData.fullName || 'Guest';
-    this.userRole = userData.role || userData.roleName || this.adminService.getRole() || 'noRole';
+    this.role = (this.admin.getRole() || '').toLowerCase();
+    const request = this.role === 'admin' ? this.dashboard.getAdmin()
+      : this.role === 'receptionist' ? this.dashboard.getReceptionist()
+      : this.role === 'member' ? this.dashboard.getMember()
+      : null;
 
-    this.sidebar.getParentMenus().subscribe({
-      next: menus => {
-        this.parentMenus = menus;
-        this.loadingMenu = false;
+    if (!request) {
+      this.loading = false;
+      this.error = 'Your account role does not have a dashboard view.';
+      return;
+    }
+
+    request.subscribe({
+      next: summary => {
+        this.summary = summary;
+        this.loading = false;
+        this.changeDetector.markForCheck();
       },
-      error: error => {
-        this.menuError = error?.error?.message || 'Unable to load dashboard shortcuts.';
-        this.loadingMenu = false;
+      error: response => {
+        this.error = response?.error?.message || response?.error?.title
+          || (response?.status === 403
+            ? 'Your account is not authorized to load this dashboard.'
+            : 'Unable to load dashboard data. Please try again.');
+        this.loading = false;
+        this.changeDetector.markForCheck();
       }
     });
+  }
+
+  get attendanceRate(): number {
+    return Math.max(0, Math.min(100, this.summary?.attendanceRate ?? 0));
+  }
+
+  get membershipDaysMessage(): string {
+    const days = this.summary?.daysUntilExpiry;
+    if (days == null) return 'No membership expiry date';
+    if (days < 0) return `Expired ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ago`;
+    if (days === 0) return 'Expires today';
+    return `${days} day${days === 1 ? '' : 's'} remaining`;
   }
 }

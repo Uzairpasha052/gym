@@ -33,7 +33,7 @@ export class CashService {
         )
     }
 
-    GetAllCashIn(year?: number, month?: number, pageNumber = 1, pageSize = 10): Observable<PagedResult<CashInListModel>> {
+    GetAllCashIn(year?: number, month?: number, pageNumber = 1, pageSize = 10, sortField = '', sortOrder = 1): Observable<PagedResult<CashInListModel>> {
         let params = new HttpParams();
 
         if (year != null) {
@@ -43,7 +43,8 @@ export class CashService {
         if (month != null) {
             params = params.set('month', month);
         }
-        params = params.set('pageNumber', pageNumber).set('pageSize', pageSize);
+        params = params.set('pageNumber', pageNumber).set('pageSize', pageSize)
+            .set('sortField', sortField).set('sortOrder', sortOrder);
 
         return this.http.get<PagedResult<CashInListModel>>(
             `${this.apiUrl}/cashin`,

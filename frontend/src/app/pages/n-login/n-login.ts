@@ -41,7 +41,7 @@ export class NLogin {
         }
 
         this.sucmsg = 'Login Success'
-        this.router.navigate(['/users'])
+        this.router.navigate(['/dashboard'])
       },
       error: (error) => {
         // console.error(error);

@@ -13,6 +13,15 @@ export interface PlayerModel {
   createdAt: string;
 }
 
+/** Minimal active player data used by selectors on other pages. */
+export interface PlayerOptionModel {
+  id: number;
+  name: string;
+  contact: string;
+  fee: string;
+  status: string;
+}
+
 /** Fields accepted by POST /api/player. */
 export interface CreatePlayerRequest {
   name: string;

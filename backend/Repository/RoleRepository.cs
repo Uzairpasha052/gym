@@ -14,11 +14,19 @@ public class RoleRepository : IRoleRepository
     { 
         return _context.Roles
             .AsNoTracking()
-            //.Where(u => u.IsActive == true)
             .OrderBy(r => r.Name)
             .ToListAsync(); 
     }
-    
+
+    public Task<List<Role>> GetAllActiveAsync()
+    {
+        return _context.Roles
+            .AsNoTracking()
+            .Where(u => u.IsActive == true)
+            .OrderBy(r => r.Name)
+            .ToListAsync();
+    }
+
     public Task<Role?> GetByIdAsync(int id) => _context.Roles.FirstOrDefaultAsync(r => r.Id == id);
     
     public Task<bool> NameExistsAsync(string name, int? exceptId = null) =>

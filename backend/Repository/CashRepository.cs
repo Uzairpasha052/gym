@@ -39,9 +39,23 @@ public class CashRepository(AppDbContext context) : ICashRepository
         var query = context.CashIns
         .AsNoTracking()
         .Include(c => c.Player)
-        .Where(c => c.PaymentDate >= start && c.PaymentDate < end)
-        .OrderByDescending(c => c.PaymentDate);
-        //.ToListAsync();
+        .Where(c => c.PaymentDate >= start && c.PaymentDate < end);
+
+        var search = request.SearchTerm?.Trim();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(c => c.Player.Name.Contains(search));
+        }
+
+        var descending = request.SortOrder < 0;
+        query = (request.SortField?.Trim().ToLowerInvariant()) switch
+        {
+            "playername" or "name" or "player" => descending ? query.OrderByDescending(c => c.Player.Name).ThenByDescending(c => c.PaymentDate) : query.OrderBy(c => c.Player.Name).ThenBy(c => c.PaymentDate),
+            "amount" => descending ? query.OrderByDescending(c => c.Amount).ThenByDescending(c => c.PaymentDate) : query.OrderBy(c => c.Amount).ThenBy(c => c.PaymentDate),
+            "paymentdate" or "date" => descending ? query.OrderByDescending(c => c.PaymentDate).ThenByDescending(c => c.Id) : query.OrderBy(c => c.PaymentDate).ThenBy(c => c.Id),
+            "paymenttype" or "membershipid" => descending ? query.OrderByDescending(c => c.MembershipId).ThenByDescending(c => c.PaymentDate) : query.OrderBy(c => c.MembershipId).ThenBy(c => c.PaymentDate),
+            _ => descending ? query.OrderByDescending(c => c.PaymentDate).ThenByDescending(c => c.Id) : query.OrderBy(c => c.PaymentDate).ThenBy(c => c.Id)
+        };
 
         int totalCount = await query.CountAsync();
 
@@ -68,9 +82,22 @@ public class CashRepository(AppDbContext context) : ICashRepository
 
         var query = context.CashOuts
         .AsNoTracking()
-        .Where(c => c.PaymentDate >= start && c.PaymentDate < end)
-        .OrderByDescending(c => c.PaymentDate);
-        //.ToListAsync();
+        .Where(c => c.PaymentDate >= start && c.PaymentDate < end);
+
+        var search = request.SearchTerm?.Trim();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(c => c.Description.Contains(search));
+        }
+
+        var descending = request.SortOrder < 0;
+        query = (request.SortField?.Trim().ToLowerInvariant()) switch
+        {
+            "amount" => descending ? query.OrderByDescending(c => c.Amount).ThenByDescending(c => c.PaymentDate) : query.OrderBy(c => c.Amount).ThenBy(c => c.PaymentDate),
+            "description" => descending ? query.OrderByDescending(c => c.Description).ThenByDescending(c => c.PaymentDate) : query.OrderBy(c => c.Description).ThenBy(c => c.PaymentDate),
+            "paymentdate" or "date" => descending ? query.OrderByDescending(c => c.PaymentDate).ThenByDescending(c => c.Id) : query.OrderBy(c => c.PaymentDate).ThenBy(c => c.Id),
+            _ => descending ? query.OrderByDescending(c => c.PaymentDate).ThenByDescending(c => c.Id) : query.OrderBy(c => c.PaymentDate).ThenBy(c => c.Id)
+        };
 
         int totalCount = await query.CountAsync();
 

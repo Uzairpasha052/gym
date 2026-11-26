@@ -31,6 +31,10 @@ public interface ISidebarRepository
 
     Task<List<int>> GetUserIdsByMenuIdAsync(int menuId);
 
+    Task<Dictionary<int, string>> GetRoleNamesByIdsAsync(List<int> roleIds);
+
+    Task<Dictionary<int, string>> GetUserNamesByIdsAsync(List<int> userIds);
+
     Task AssignRolesAsync(int menuId, List<int> roleIds);
 
     Task AssignUsersAsync(int menuId, List<int> userIds);

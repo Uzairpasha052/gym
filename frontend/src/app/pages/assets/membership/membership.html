@@ -1,4 +1,5 @@
 <p-toast position="top-right"></p-toast>
+<p-confirmDialog></p-confirmDialog>
 
 <main class="membership-page">
   <header class="membership-page-header">
@@ -72,7 +73,7 @@
   <section class="membership-card history-card">
     <div class="card-heading history-heading">
       <div>
-        <h2>Membership History</h2>
+        <h2>Individual Membership History</h2>
         <p>Select a player to see their current and previous memberships.</p>
       </div>
       @if (selectedPlayerId !== null) {
@@ -89,9 +90,12 @@
             <th>Duration</th>
             <th>Start Date</th>
             <th>End Date</th>
+            <th>Fees</th>
+            <th>Actual </th>
             <th>Discount</th>
             <th>Paid</th>
             <th>Status</th>
+            <th>Action</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-membership>
@@ -99,15 +103,136 @@
             <td>{{ membership.durationMonths }} months</td>
             <td>{{ membership.startDate | date:'dd MMM yyyy' }}</td>
             <td>{{ membership.endDate | date:'dd MMM yyyy' }}</td>
+            <td>{{ membership.fees | number:'1.0-0' }}</td>
+            <td>{{ membership.actualAmount | number:'1.0-0' }}</td>
             <td>{{ membership.discountAmount | number:'1.0-0' }}</td>
             <td>{{ membership.finalAmount | number:'1.0-0' }}</td>
             <td><span class="status-badge" [class]="'status-badge status-' + membership.status.toLowerCase()">{{ membership.status }}</span></td>
-          </tr>
+            
+            <td>
+                <div class="action-btns">
+                    <!-- <button pButton icon="pi pi-pencil" severity="info"
+                            (click)="editMemberShip(user)" [rounded]="true" [text]="true"></button> -->
+                    @if (membership.status.toLowerCase() !== 'cancelled') {
+                      <button pButton icon="pi pi-trash" severity="danger" aria-label="Cancel membership"
+                              (click)="confirmDelete(membership)" [rounded]="true" [text]="true"></button>
+                    }
+                </div>
+            </td>
+          </tr> 
         </ng-template>
         <ng-template pTemplate="emptymessage">
-          <tr><td colspan="6" class="empty-state">No memberships found for this player.</td></tr>
+          <tr><td colspan="9" class="empty-state">No memberships found for this player.</td></tr>
         </ng-template>
       </p-table>
     }
   </section>
+
+
+  <section class="membership-card history-card">
+    <div class="card-heading history-heading">
+      <div>
+        <h2>All Memberships History</h2>
+        <p>Complete membership history for all players.</p>
+      </div>
+      <span class="record-count">{{ totalAllMemberships }} record{{ totalAllMemberships === 1 ? '' : 's' }}</span>
+    </div>
+
+    <p-table 
+      #dt
+      [value]="allMemberships" 
+      [loading]="loadingAllMemberships" 
+      [lazy]="true" 
+      [paginator]="true" 
+      [rows]="allMembershipPageSize" 
+      [totalRecords]="totalAllMemberships" 
+      [rowsPerPageOptions]="[5, 10, 25]" 
+      (onLazyLoad)="onAllMembershipsPage($event)" 
+      [globalFilterFields]="['name', 'status']"
+      responsiveLayout="scroll" 
+      styleClass="membership-table"
+    >
+      <ng-template pTemplate="caption">
+        <div class="table-caption-content">
+          <p-iconfield>
+            <p-inputicon class="pi pi-search"></p-inputicon>
+            <input
+              pInputText
+              type="text"
+              placeholder="Search by player or status..."
+              (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+          </p-iconfield>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="name">
+            Name
+            <p-sortIcon field="name"></p-sortIcon>
+          </th>
+          <th pSortableColumn="durationMonths">
+            Duration
+            <p-sortIcon field="durationMonths"></p-sortIcon>
+          </th>
+          <th pSortableColumn="startDate">
+            Start Date
+            <p-sortIcon field="startDate"></p-sortIcon>
+          </th>
+          <th pSortableColumn="endDate">
+            End Date
+            <p-sortIcon field="endDate"></p-sortIcon>
+          </th>
+          <th pSortableColumn="fees">
+            Fees
+            <p-sortIcon field="fees"></p-sortIcon>
+          </th>
+          <th pSortableColumn="actualAmount">
+            Actual
+            <p-sortIcon field="actualAmount"></p-sortIcon>
+          </th>
+          <th pSortableColumn="discountAmount">
+            Discount
+            <p-sortIcon field="discountAmount"></p-sortIcon>
+          </th>
+          <th pSortableColumn="finalAmount">
+            Paid
+            <p-sortIcon field="finalAmount"></p-sortIcon>
+          </th>
+          <th pSortableColumn="status">
+            Status
+            <p-sortIcon field="status"></p-sortIcon>
+          </th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-membership>
+        <tr>
+          <td><strong>{{ membership.name }}</strong></td>
+          <td>{{ membership.durationMonths }} months</td>
+          <td>{{ membership.startDate | date:'dd MMM yyyy' }}</td>
+          <td>{{ membership.endDate | date:'dd MMM yyyy' }}</td>
+          <td>{{ membership.fees | number:'1.0-0' }}</td>
+          <td>{{ membership.actualAmount | number:'1.0-0' }}</td>
+          <td>{{ membership.discountAmount | number:'1.0-0' }}</td>
+          <td>{{ membership.finalAmount | number:'1.0-0' }}</td>
+          <td><span class="status-badge" [class]="'status-badge status-' + membership.status.toLowerCase()">{{ membership.status }}</span></td>
+          
+          <td>
+            <div class="action-btns">
+              @if (membership.status.toLowerCase() !== 'cancelled') {
+                <button pButton icon="pi pi-trash" severity="danger" aria-label="Cancel membership"
+                        (click)="confirmDelete(membership)" [rounded]="true" [text]="true"></button>
+              }
+            </div>
+          </td>
+        </tr> 
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="10" class="empty-state">No memberships found.</td></tr>
+      </ng-template>
+    </p-table>
+  </section>
+
+
 </main>

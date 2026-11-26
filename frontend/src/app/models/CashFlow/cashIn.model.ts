@@ -7,4 +7,7 @@ export interface CashInModel {
 export interface CashInListModel extends CashInModel {
     id: number;
     playerName: string;
+    membershipId: number | null;
+    coverageStartDate: string | null;
+    coverageEndDate: string | null;
 }

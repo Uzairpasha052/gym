@@ -1,4 +1,5 @@
-﻿using backend.DTOs.Pagination;
+﻿using backend.Authorization;
+using backend.DTOs.Pagination;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,8 @@ namespace backend.Controllers;
 
 [Route("api/auditLog")]
 [ApiController]
-[Authorize(Roles = "Admin")]
+//[Authorize(Roles = "Admin")]
+[SidebarAuthorize("/audit-logs")]
 public class AuditLogController : ControllerBase
 {
     private readonly IAuditLogService _service;

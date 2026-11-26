@@ -1,31 +1,17 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guard/auth-guard/auth-guard';
 import { sidebarPageGuard } from './guard/sidebar-page-guard/sidebar-page-guard';
-import { HomeScreen } from './pages/assets/home-screen/home-screen';
 import { AdminScreen } from './pages/assets/admin-screen/admin-screen/admin-screen';
-import { CashIn } from './pages/assets/cashIn/cash-in';
-import { CashOut } from './pages/assets/cashOut/cash-out';
 import { NLogin } from './pages/n-login/n-login';
-import { Users } from './pages/assets/users/users';
-import { AttendancePage } from './pages/assets/attendance/attendance';
-import { PlayerRegister } from './pages/assets/playerRegister/player-register/player-register';
-import { Reporting } from './pages/assets/reporting/reporting';
-import { AuditLog } from './pages/assets/audit-log/audit-log';
-import { Configuration } from './pages/assets/configuration/configuration';
-import { Membership } from './pages/assets/membership/membership';
-import { ExpiringMembers } from './pages/assets/expiring-members/expiring-members';
-import { Dashboard } from './pages/dashboard/dashboard/dashboard';
 
 export const routes: Routes = [
   { path: '', component: NLogin },
-  // Reserve the Dashboard component for later; use AdminScreen as the current landing page.
-  { path: 'dashboard', redirectTo: 'users', pathMatch: 'full' },
   // Keep the attendance URL inside the AdminScreen layout below.
 
-  { path: 'extra', component: Dashboard},
+  // { path: 'extra', redirectTo: 'dashboard', pathMatch: 'full' },
 
   // Compatibility redirects for URLs that included the old /admin prefix.
-  { path: 'admin', redirectTo: 'users', pathMatch: 'full' },
+  { path: 'admin', redirectTo: '/dashboard', pathMatch: 'full' },
   {
     path: 'admin',
     children: [
@@ -49,7 +35,7 @@ export const routes: Routes = [
 
   // Legacy dashboard entry points.
 //   { path: 'take-attendance', redirectTo: 'homeScreen', pathMatch: 'full' },
-  { path: 'adminScreen', redirectTo: 'users', pathMatch: 'full' },
+  { path: 'adminScreen', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'cashScreen', redirectTo: 'cash/in', pathMatch: 'full' },
 
   {
@@ -58,26 +44,27 @@ export const routes: Routes = [
     canActivate: [authGuard],
     canActivateChild: [sidebarPageGuard],
     children: [
-      { path: '', redirectTo: 'users', pathMatch: 'full' },
-      { path: 'take-attendance', component: HomeScreen },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard/dashboard').then(m => m.Dashboard) },
+      { path: 'take-attendance', loadComponent: () => import('./pages/assets/home-screen/home-screen').then(m => m.HomeScreen) },
       { path: 'homeScreen', redirectTo: 'take-attendance', pathMatch: 'full' },
-      { path: 'users', component: Users },
-      { path: 'attendance', component: AttendancePage },
-      { path: 'players', component: PlayerRegister },
-      { path: 'reports', component: Reporting },
-      { path: 'audit-logs', component: AuditLog },
-      { path: 'configuration', component: Configuration },
-      { path: 'membership', component: Membership },
-      { path: 'expiring-members', component: ExpiringMembers },
+      { path: 'users', loadComponent: () => import('./pages/assets/users/users').then(m => m.Users) },
+      { path: 'attendance', loadComponent: () => import('./pages/assets/attendance/attendance').then(m => m.AttendancePage) },
+      { path: 'players', loadComponent: () => import('./pages/assets/playerRegister/player-register/player-register').then(m => m.PlayerRegister) },
+      { path: 'reports', loadComponent: () => import('./pages/assets/reporting/reporting').then(m => m.Reporting) },
+      { path: 'audit-logs', loadComponent: () => import('./pages/assets/audit-log/audit-log').then(m => m.AuditLog) },
+      { path: 'configuration', loadComponent: () => import('./pages/assets/configuration/configuration').then(m => m.Configuration) },
+      { path: 'membership', loadComponent: () => import('./pages/assets/membership/membership').then(m => m.Membership) },
+      { path: 'expiring-members', loadComponent: () => import('./pages/assets/expiring-members/expiring-members').then(m => m.ExpiringMembers) },
       {
         path: 'cash',
         children: [
-          { path: 'in', component: CashIn },
-          { path: 'out', component: CashOut }/*  */
+          { path: 'in', loadComponent: () => import('./pages/assets/cashIn/cash-in').then(m => m.CashIn) },
+          { path: 'out', loadComponent: () => import('./pages/assets/cashOut/cash-out').then(m => m.CashOut) }
         ]
       }
     ]
   },
 
-  { path: '**', redirectTo: 'users' }
+  { path: '**', redirectTo: 'dashboard' }
 ];

@@ -7,6 +7,7 @@ namespace backend.Interfaces;
 public interface IPlayerService
 {
     Task<PagedResult<PlayerResponseDto>> GetAllPlayersAsync(PaginationRequest request);
+    Task<List<PlayerOptionDto>> GetActiveOptionsAsync();
 
     Task<PlayerResponseDto?> GetPlayerByIdAsync(int id);
 

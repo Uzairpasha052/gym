@@ -1,9 +1,5 @@
 using backend.Data;
 using backend.Extensions;
-using backend.Interfaces;
-using backend.Jwt;
-using backend.Services;
-using backend.Services.Interfaces;
 // using Microsoft.Extensions.Options;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
