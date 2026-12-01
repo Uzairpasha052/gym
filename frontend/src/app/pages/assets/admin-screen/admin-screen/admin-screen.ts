@@ -5,6 +5,7 @@ import { SidebarMenuItem } from '../../../../models/sidebar-menu.model';
 import { SidebarService } from '../../../../services/sidebarService/sidebar.service';
 import { Auth } from '../../../../services/authService/auth';
 import { AdminService } from '../../../../services/adminService/admin-service';
+import { Chatbot } from '../../chatbot/chatbot';
 
 interface SidebarNode extends SidebarMenuItem {
   children: SidebarNode[];
@@ -14,7 +15,10 @@ interface SidebarNode extends SidebarMenuItem {
 @Component({
   selector: 'app-admin-screen',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [CommonModule, RouterLink, RouterLinkActive, 
+    RouterOutlet,
+    Chatbot
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './admin-screen.html',
   styleUrl: './admin-screen.scss'

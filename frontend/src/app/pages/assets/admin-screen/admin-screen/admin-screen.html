@@ -4,9 +4,9 @@
     <aside class="sidebar"  [class.collapsed]="sidebarCollapsed"> 
       <!-- aria-label="Main navigation"> -->
       <div class="sidebar_logo">
-        <img src="images/gym-logo.png" alt="Astrik Gym">
+        <img src="images/gym-logo.png" alt="Astrik Gym" (click)="toggleSidebar()">
 
-         <button
+         <!-- <button
           type="button"
           class="sidebar-toggle"
           (click)="toggleSidebar()"
@@ -19,7 +19,7 @@
             [class.pi-angle-right]="sidebarCollapsed">
           </i>
 
-        </button>
+        </button> -->
       </div>
 
       <nav class="sidebar_nav">
@@ -98,27 +98,8 @@
         </div>
 
       </div>
-      <!-- <div class="sidebar_user">
-          <div class="dash_userInfo">
-              <span style="color: rgb(23, 189, 5); font-weight: bold; margin-bottom: 5px;">Welcome</span>
-              <span> <strong>User Name :</strong> {{userName}} - <strong>{{userRole}}</strong></span>
-          </div>
-          <div class="dash_icon">
-              <span>
-                  <iconify-icon icon="mdi:user"></iconify-icon>
-              </span>
-          </div>
-      </div> -->
 
     </aside>
-    
-    <!-- <header class="logo_section">
-      <div class="hero_img_1"><img src="images/gym-logo.png" alt="Gym logo"></div>
-      <div class="hero_img_3">
-        <button type="button" (click)="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
-        <img src="images/gym_pic-8.jfif" alt="Gym">
-      </div>
-    </header> -->
 
     <div class="admin_section">
       <header class="dashboard-header">
@@ -148,7 +129,10 @@
       </header>
 
       <main class="content">
+
         <router-outlet></router-outlet>
+      
+        <app-chatbot></app-chatbot>
       </main>
     </div>
 

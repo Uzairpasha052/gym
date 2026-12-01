@@ -1,0 +1,177 @@
+
+<!-- Floating Chat Button -->
+
+<!-- <button
+  class="chat-toggle"
+  (click)="toggleChat()"
+  *ngIf="!isOpen">
+
+  <span class="chat-icon">
+    <i class="fa-solid fa-brain"></i>
+    <!-- ✦ 
+  </span>
+
+</button> -->
+
+@if (!isOpen) {
+  <button
+    class="chat-toggle" (click)="toggleChat()">
+        <i class="fa-solid fa-robot"></i>
+        <span class="online-indicator"></span>
+  </button>
+}
+
+
+<!-- Chat Window -->
+@if(isOpen){
+    <div class="chat-window">
+           
+        <div class="chat-header">
+
+            <div class="header-info">
+
+                <div class="bot-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                    <span class="avatar-status"></span>
+                </div>
+                <div class="header-text">
+                    <h3>Gym AI Assistant</h3>
+                    <span class="status-text">
+                        <span class="status-dot"></span>
+                        Online • Ready to help
+                    </span>
+                </div>
+
+            </div>
+
+            <button
+                class="close-btn"
+                (click)="toggleChat()"
+                aria-label="Close chatbot">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+    
+            <!-- <div>
+                <h3>Gym AI Assistant</h3>
+                <small>Ask me anything</small>
+            </div>
+        
+            <button class="close-btn" (click)="toggleChat()">
+             ×
+            </button> -->
+        
+        </div>
+    
+    
+      <div class="chat-body" #chatBody>
+
+         <div class="date-divider">
+            <span>Today</span>
+        </div>
+    
+        @for (msg of messages; track $index) {
+
+            <div class="message-wrapper" [ngClass]="msg.sender">
+
+                @if (msg.sender === 'bot') {
+                    <div class="message-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                    </div>
+                }
+                <div class="message-content">
+
+                    <div class="message" [ngClass]="msg.sender">
+                    {{ msg.text }}
+                    </div>
+                    <span class="message-time">
+                    {{ formatTime(msg.time) }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        }
+        <!-- <div
+          *ngFor="let msg of messages"
+          class="message"
+          [ngClass]="msg.sender">
+    
+          {{ msg.text }}
+    
+        </div> -->
+    
+        <!-- <div class="message bot" *ngIf="isLoading">
+          Thinking...
+        </div> -->
+    
+
+        @if (isLoading) {
+
+            <div class="message-wrapper bot">
+
+                <div class="message-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+            </div>
+        }
+
+
+      </div>
+    
+    
+      <div class="chat-footer">
+
+        <div class="input-wrapper">
+
+            <input
+            type="text"
+            placeholder="Type your message..."
+            [(ngModel)]="message"
+            (keyup.enter)="sendMessage()"
+            [disabled]="isLoading"
+            />
+
+            <button
+            class="send-btn"
+            (click)="sendMessage()"
+            [disabled]="!message.trim() || isLoading"
+            aria-label="Send message">
+
+            <i class="fa-solid fa-paper-plane"></i>
+
+            </button>
+
+        </div>
+
+         <p class="footer-note">
+            <i class="fa-solid fa-sparkles"></i>
+            Powered by Gym AI Assistant
+        </p>
+    
+        <!-- <input
+          type="text"
+          placeholder="Ask your question..."
+          [(ngModel)]="message"
+          (keyup.enter)="sendMessage()"
+          [disabled]="isLoading" />
+    
+        <button
+          (click)="sendMessage()"
+          [disabled]="!message.trim() || isLoading">
+    
+          Send
+    
+        </button> -->
+    
+      </div>
+    
+    </div>
+
+}

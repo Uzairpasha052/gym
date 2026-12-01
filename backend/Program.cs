@@ -1,5 +1,9 @@
 using backend.Data;
 using backend.Extensions;
+using backend.Interfaces;
+
+using backend.Services;
+
 // using Microsoft.Extensions.Options;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -42,12 +46,21 @@ builder.Services
         };
 });
 
-//builder.Services.AddScoped<IUserService, UserService>();
-//builder.Services.AddScoped<IJwtService, JwtService>();
-//builder.Services.AddScoped<IAttendanceService, AttendanceService>();
-//builder.Services.AddScoped<IPlayerService, PlayerService>();
-//builder.Services.AddScoped<IReportService, ReportService>();
-//builder.Services.AddScoped<ICashService, CashService>();
+
+
+//builder.Services.AddHttpClient<IChatService, ChatService>(
+//    (serviceProvider, client) =>
+//    {
+//        var configuration =
+//            serviceProvider.GetRequiredService<IConfiguration>();
+
+//        var baseUrl = configuration["Groq:BaseUrl"];
+
+//        client.BaseAddress = new Uri(baseUrl!);
+
+//        client.Timeout = TimeSpan.FromSeconds(60);
+//    }
+//);
 
 builder.Services.AddCors(Options =>
 {

@@ -35,7 +35,14 @@
           <td>{{ role.id }}</td>
           <td>{{ role.name }}</td>
           <td>{{ role.createdAt | date:'dd/MM/yyyy' }}</td>
-          <td>{{ role.isActive }}</td>
+          <td>
+            <span
+               class="status-badge"
+                /* [class]="'status-badge status-' + role.isActive.toLowerCase()" */
+            >
+                {{ role.isActive }}
+            </span>
+          </td>
           <td class="role-actions">
             <button pButton type="button" icon="pi pi-pencil" severity="info" [rounded]="true" [text]="true" aria-label="Edit role" (click)="openEdit(role)"></button>
             <button pButton type="button" icon="pi pi-trash" severity="danger" [rounded]="true" [text]="true" aria-label="Delete role" (click)="confirmDelete(role)"></button>

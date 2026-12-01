@@ -97,7 +97,14 @@
                 <td>{{ user.email }}</td>
                 <td>{{ user.roleName }}</td>
                 <td>{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
-                <td>{{ user.isActive }}</td>
+                <td>
+                    <span 
+                        class="status-badge" 
+                        /* [class]="'status-badge status-' + user.isActive.toLowerCase()"> */
+                    >
+                        {{ user.isActive }}
+                    </span>
+                </td>
                 <td>
                     <div class="action-btns">
                         <button pButton icon="pi pi-pencil" severity="info" 

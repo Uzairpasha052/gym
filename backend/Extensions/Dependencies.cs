@@ -21,6 +21,7 @@ public static class Dependencies
         services.AddScoped<IAttendanceRepository, AttendanceRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         services.AddScoped<ICashRepository, CashRepository>();
+        services.AddScoped<IGymChatDataRepository, GymChatDataRepository>();
         services.AddScoped<IMembershipRepository, MembershipRepository>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
@@ -34,13 +35,35 @@ public static class Dependencies
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICashService, CashService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IGymChatDataService, GymChatDataService>();
         services.AddScoped<IMembershipService, MembershipService>();
         services.AddScoped<IPlayerService, PlayerService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<ISidebarService, SidebarService>();
         services.AddScoped<IUserService, UserService>();
-        
+
+
+
+
+        services.AddHttpClient<IChatService, ChatService>(
+            (serviceProvider, client) =>
+        {
+            //client.BaseAddress = new Uri(
+            //    builder.Configuration["Groq:BaseUrl"]
+            //    ?? throw new InvalidOperationException(
+            //        "Groq BaseUrl is not configured."));
+
+            var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+
+            var baseUrl = configuration["Groq:BaseUrl"];
+
+            client.BaseAddress = new Uri(baseUrl!);
+
+            client.Timeout = TimeSpan.FromSeconds(60);
+        });
+
+
         //JWT
         services.AddScoped<IJwtService, JwtService>();
 
