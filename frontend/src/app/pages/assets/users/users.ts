@@ -106,7 +106,10 @@ export class Users implements OnInit {
   }
 
   deleteUser(id: number): void {
-    this.userService.deleteUser(id).subscribe({ next: () => this.loadUsers(), error: error => this.showError(error, 'Unable to delete user.') });
+    this.userService.deleteUser(id).subscribe(
+      { next: () => this.loadUsers(),
+        error: error => this.showError(error, 'Unable to delete user.') 
+      });
   }
 
   editUser(user: UserModel): void 
@@ -133,7 +136,10 @@ export class Users implements OnInit {
   saveUser(): void {
     if (!this.isEditingMember) this.selectedUser.playerId = null;
     this.userService.updateUser(this.selectedUser.id, this.selectedUser).subscribe({
-      next: () => { this.loadUsers(); this.displayEditDialog = false; },
+      next: () => { 
+        this.loadUsers(); 
+        this.displayEditDialog = false; 
+      },
       error: error => this.showError(error, 'Unable to update user.')
     });
   }

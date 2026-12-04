@@ -104,15 +104,29 @@ public class UserService : IUserService
         var user = await _repository.GetByIdAsync(id);
         if (user is null) return null;
 
+        if(id == _currentUser.UserId && user.RoleId != dto.RoleId)
+        {
+            throw new InvalidOperationException("You cannot change your own role.");
+        }
+
+        if (id == _currentUser.UserId && !dto.IsActive)
+        {
+            throw new InvalidOperationException("You cannot deactivate your own account.");
+        }
+
         var role = await _repository.GetRoleByIdAsync(dto.RoleId);
         if (role is null) return null;
 
         Player? player = null;
         if (role.Name.Equals("Member", StringComparison.OrdinalIgnoreCase))
         {
-            if (dto.PlayerId is null) throw new ArgumentException("Select the player profile for this member account.");
+            if (dto.PlayerId is null) 
+                throw new ArgumentException("Select the player profile for this member account.");
+            
             player = await _repository.GetPlayerByIdAsync(dto.PlayerId.Value);
-            if (player is null) throw new ArgumentException("The selected player profile is unavailable.");
+            
+            if (player is null) 
+                throw new ArgumentException("The selected player profile is unavailable.");
             if (await _repository.IsPlayerLinkedAsync(player.Id, user.Id))
                 throw new ArgumentException("This player already has a login account.");
         }

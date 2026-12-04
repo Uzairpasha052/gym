@@ -1,38 +1,34 @@
 
-<!-- Floating Chat Button -->
-
-<!-- <button
-  class="chat-toggle"
-  (click)="toggleChat()"
-  *ngIf="!isOpen">
-
-  <span class="chat-icon">
-    <i class="fa-solid fa-brain"></i>
-    <!-- ✦ 
-  </span>
-
-</button> -->
-
 @if (!isOpen) {
   <button
-    class="chat-toggle" (click)="toggleChat()">
+    type="button"
+    [style.left.px]="toggleX"
+    [style.top.px]="toggleY"
+    (pointerdown)="startDrag($event, 'toggle')"
+    class="chat-toggle" 
+    (click)="onToggleClick()"
+    >
         <i class="fa-solid fa-robot"></i>
         <span class="online-indicator"></span>
   </button>
 }
 
-
 <!-- Chat Window -->
 @if(isOpen){
-    <div class="chat-window">
+    <div class="chat-window"
+      [style.left.px]="windowX"
+      [style.top.px]="windowY"
+    >
            
-        <div class="chat-header">
+        <div class="chat-header"
+          (pointerdown)="startDrag($event, 'window')"
+        >
 
             <div class="header-info">
 
                 <div class="bot-avatar">
                     <i class="fa-solid fa-robot"></i>
-                    <span class="avatar-status"></span>
+                    <!-- <span class="avatar-status"></span> -->
                 </div>
                 <div class="header-text">
                     <h3>Gym AI Assistant</h3>
@@ -44,30 +40,61 @@
 
             </div>
 
-            <button
-                class="close-btn"
-                (click)="toggleChat()"
-                aria-label="Close chatbot">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-    
-            <!-- <div>
-                <h3>Gym AI Assistant</h3>
-                <small>Ask me anything</small>
+            <div class="header-actions">
+                <button class="header-action-btn" (click)="toggleHistory()"
+                    aria-label="Toggle chat history" title="Chat history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </button>
+                <button class="header-action-btn" (click)="startNewChat()"
+                    [disabled]="isLoading" aria-label="Start a new chat" title="New chat">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button class="close-btn" (click)="toggleChat()" aria-label="Close chatbot">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-        
-            <button class="close-btn" (click)="toggleChat()">
-             ×
-            </button> -->
         
         </div>
     
     
+      @if (showHistory) {
+        <aside class="chat-history" aria-label="Recent conversations">
+          <div class="history-heading">
+            <strong>Recent chats</strong>
+            <span>{{ conversations.length }}</span>
+          </div>
+          @if (isLoadingHistory) {
+            <p class="history-empty">Loading conversations...</p>
+          } @else if (conversations.length === 0) {
+            <p class="history-empty">Your chats will appear here.</p>
+          } @else {
+            <div class="history-list">
+              @for (conversation of conversations; track conversation.id) {
+                <button class="history-item"
+                    [class.active]="conversation.id === conversationId"
+                    [disabled]="isLoadingConversation || isLoading"
+                    (click)="selectConversation(conversation)">
+                  <span class="history-item-title">{{ conversation.title }}</span>
+                  <span class="history-item-preview">{{ conversation.lastMessage || 'No messages yet' }}</span>
+                  <span class="history-item-meta">
+                    {{ formatConversationDate(conversation.updatedAt) }} · {{ conversation.messageCount }} messages
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </aside>
+      }
+
       <div class="chat-body" #chatBody>
 
          <div class="date-divider">
-            <span>Today</span>
+            <span>{{ activeConversationDate() }}</span>
         </div>
+
+        @if (isLoadingConversation) {
+          <p class="history-loading">Loading conversation...</p>
+        }
     
         @for (msg of messages; track $index) {
 
@@ -80,9 +107,15 @@
                 }
                 <div class="message-content">
 
-                    <div class="message" [ngClass]="msg.sender">
-                    {{ msg.text }}
-                    </div>
+                    @if (msg.sender === 'bot') {
+                      @if (msg.html) {
+                        <div class="message bot" [innerHTML]="msg.html"></div>
+                      } @else {
+                        <div class="message bot">{{ msg.text }}</div>
+                      }
+                    } @else {
+                      <div class="message user">{{ msg.text }}</div>
+                    }
                     <span class="message-time">
                     {{ formatTime(msg.time) }}
                     </span>
@@ -92,20 +125,7 @@
             </div>
 
         }
-        <!-- <div
-          *ngFor="let msg of messages"
-          class="message"
-          [ngClass]="msg.sender">
-    
-          {{ msg.text }}
-    
-        </div> -->
-    
-        <!-- <div class="message bot" *ngIf="isLoading">
-          Thinking...
-        </div> -->
-    
-
+        
         @if (isLoading) {
 
             <div class="message-wrapper bot">
@@ -122,7 +142,6 @@
             </div>
         }
 
-
       </div>
     
     
@@ -135,13 +154,13 @@
             placeholder="Type your message..."
             [(ngModel)]="message"
             (keyup.enter)="sendMessage()"
-            [disabled]="isLoading"
+            [disabled]="isLoading || isLoadingConversation"
             />
 
             <button
             class="send-btn"
             (click)="sendMessage()"
-            [disabled]="!message.trim() || isLoading"
+            [disabled]="!message.trim() || isLoading || isLoadingConversation"
             aria-label="Send message">
 
             <i class="fa-solid fa-paper-plane"></i>
@@ -154,21 +173,6 @@
             <i class="fa-solid fa-sparkles"></i>
             Powered by Gym AI Assistant
         </p>
-    
-        <!-- <input
-          type="text"
-          placeholder="Ask your question..."
-          [(ngModel)]="message"
-          (keyup.enter)="sendMessage()"
-          [disabled]="isLoading" />
-    
-        <button
-          (click)="sendMessage()"
-          [disabled]="!message.trim() || isLoading">
-    
-          Send
-    
-        </button> -->
     
       </div>
     

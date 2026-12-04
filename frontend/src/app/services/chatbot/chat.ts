@@ -5,10 +5,28 @@ import { Observable } from 'rxjs';
 
 export interface ChatRequest {
   message: string;
+  conversationId?: number;
 }
 
 export interface ChatResponse {
   reply: string;
+  conversationId: number;
+}
+
+export interface ChatConversation {
+  id: number;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messageCount: number;
+  lastMessage: string | null;
+}
+
+export interface ChatHistoryMessage {
+  id: number;
+  role: string;
+  content: string;
+  createdAt: string;
 }
 
 @Injectable({
@@ -19,9 +37,20 @@ export interface ChatResponse {
 
     constructor(private http: HttpClient) {}
 
-    sendMessage(message: string): Observable<ChatResponse> {
+    getConversations(): Observable<ChatConversation[]> {
+      return this.http.get<ChatConversation[]>(`${this.apiUrl}/conversations`);
+    }
+
+    getConversationMessages(conversationId: number): Observable<ChatHistoryMessage[]> {
+      return this.http.get<ChatHistoryMessage[]>(
+        `${this.apiUrl}/conversations/${conversationId}/messages`
+      );
+    }
+
+    sendMessage(message: string, conversationId?: number): Observable<ChatResponse> {
     const request: ChatRequest = {
-      message: message
+      message,
+      conversationId
     };
 
     return this.http.post<ChatResponse>(

@@ -33,6 +33,10 @@ public class AppDbContext : DbContext {
 
     public DbSet<UserSidebarMenu> UserSidebarMenus { get; set; }
 
+    public DbSet<ChatConversation> ChatConversations { get; set; }
+
+    public DbSet<ChatMessage> ChatMessages { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -219,7 +223,110 @@ public class AppDbContext : DbContext {
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(x => new { x.UserId, x.SidebarMenuId }).IsUnique();
         });
-        
+
+
+
+        // =====================================================
+        // ChatBot
+        // =====================================================
+
+
+        // =====================================================
+        // ChatBot
+        // =====================================================
+
+        modelBuilder.Entity<ChatConversation>(entity =>
+        {
+            entity.ToTable("ChatConversations");
+
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Title)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            entity.Property(c => c.CreatedAt)
+                .HasColumnType("datetime2");
+
+            entity.Property(c => c.UpdatedAt)
+                .HasColumnType("datetime2");
+
+            // User -> Chat Conversations
+            entity.HasOne(c => c.User)
+                .WithMany(u => u.ChatConversations)
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // One Conversation -> Many Messages
+            entity.HasMany(c => c.Messages)
+                .WithOne(m => m.Conversation)
+                .HasForeignKey(m => m.ConversationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Optimize user's conversation history queries
+            entity.HasIndex(c => new
+            {
+                c.UserId,
+                c.IsDeleted,
+                c.UpdatedAt
+            });
+        });
+
+        modelBuilder.Entity<ChatMessage>(entity =>
+        {
+            entity.ToTable("ChatMessages");
+
+            entity.HasKey(m => m.Id);
+
+            entity.Property(m => m.Role)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(m => m.Content)
+                .IsRequired();
+
+            entity.Property(m => m.CreatedAt)
+                .HasColumnType("datetime2");
+
+            // Optimize message retrieval by conversation
+            entity.HasIndex(m => new
+            {
+                m.ConversationId,
+                m.CreatedAt
+            });
+        });
+
+        //modelBuilder.Entity<ChatConversation>(entity =>
+        //{
+        //    entity.HasKey(c => c.Id);
+
+        //    entity.Property(c => c.Title)
+        //        .HasMaxLength(200)
+        //        .IsRequired();
+
+        //    entity.HasOne(c => c.User)
+        //        .WithMany(u => u.ChatConversations)
+        //        .HasForeignKey(c => c.UserId)
+        //        .OnDelete(DeleteBehavior.Restrict);
+
+        //    entity.HasMany(c => c.Messages)
+        //        .WithOne(m => m.Conversation)
+        //        .HasForeignKey(m => m.ConversationId)
+        //        .OnDelete(DeleteBehavior.Cascade);
+        //});
+
+        //modelBuilder.Entity<ChatMessage>(entity =>
+        //{
+        //    entity.HasKey(m => m.Id);
+
+        //    entity.Property(m => m.Role)
+        //        .HasMaxLength(20)
+        //        .IsRequired();
+
+        //    entity.Property(m => m.Content)
+        //        .IsRequired();
+        //});
+
 
     }
 

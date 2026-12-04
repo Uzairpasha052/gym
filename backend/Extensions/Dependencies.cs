@@ -21,6 +21,8 @@ public static class Dependencies
         services.AddScoped<IAttendanceRepository, AttendanceRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         services.AddScoped<ICashRepository, CashRepository>();
+        services.AddScoped<IChatConversationRepository, ChatConversationRepository>();
+        services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
         services.AddScoped<IGymChatDataRepository, GymChatDataRepository>();
         services.AddScoped<IMembershipRepository, MembershipRepository>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
@@ -43,7 +45,8 @@ public static class Dependencies
         services.AddScoped<ISidebarService, SidebarService>();
         services.AddScoped<IUserService, UserService>();
 
-
+        
+        //builder.Services.AddScoped<IGymChatDataRepository, GymChatDataRepository>();
 
 
         services.AddHttpClient<IChatService, ChatService>(

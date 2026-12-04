@@ -37,12 +37,19 @@ public class UserController : ControllerBase
     [HttpDelete("deleteUser/{id}")]
     public async Task<IActionResult> DeleteUser(int id)
     {
-        var result = await _userService.DeleteUser(id);
+        try
+        {
+            var result = await _userService.DeleteUser(id);
 
-        if(!result)
-            return NotFound();
+            if(!result)
+                return NotFound();
         
-        return NoContent();
+            return NoContent();
+        }
+        catch(InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     //Update User
@@ -50,13 +57,26 @@ public class UserController : ControllerBase
     public async Task<IActionResult> UpdateUser(int id, [FromBody] UpdateUserDto dto)
     {
         backend.DTOs.UserDto? user;
-        try { user = await _userService.UpdateUser(id, dto); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        try 
+        {
+            user = await _userService.UpdateUser(id, dto);
 
-        if(user == null)
-            return NotFound();
+            if (user == null)
+                return NotFound();
 
-        return Ok(user);
+            return Ok(user);
+
+        }
+        catch (ArgumentException ex) 
+        {
+            return BadRequest(new { message = ex.Message }); 
+        }
+        catch(InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+
+        
     }
 
 }

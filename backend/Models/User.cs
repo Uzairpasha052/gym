@@ -29,4 +29,6 @@ public class User
     public bool IsActive { get; set; } = true;
     public bool IsDeleted { get; set; } = false;
 
+    public ICollection<ChatConversation> ChatConversations { get; set; }
+    = new List<ChatConversation>();
 }
