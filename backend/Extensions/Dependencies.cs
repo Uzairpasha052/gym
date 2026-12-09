@@ -9,6 +9,7 @@ using backend.Service;
 using backend.Services;
 using backend.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Qdrant.Client;
 
 namespace backend.Extensions;
 
@@ -23,6 +24,7 @@ public static class Dependencies
         services.AddScoped<ICashRepository, CashRepository>();
         services.AddScoped<IChatConversationRepository, ChatConversationRepository>();
         services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+        services.AddScoped<IDocumentRepository, DocumentRepository>();
         services.AddScoped<IGymChatDataRepository, GymChatDataRepository>();
         services.AddScoped<IMembershipRepository, MembershipRepository>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
@@ -37,18 +39,23 @@ public static class Dependencies
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICashService, CashService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IDocumentEmbeddingService, DocumentEmbeddingService>();
+        services.AddScoped<IDocumentProcessingService, DocumentProcessingService>();
+        services.AddScoped<IDocumentSearchService, DocumentSearchService>();
+        services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IGymChatDataService, GymChatDataService>();
         services.AddScoped<IMembershipService, MembershipService>();
         services.AddScoped<IPlayerService, PlayerService>();
+        services.AddScoped<IQdrantVectorService, QdrantVectorService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<ISidebarService, SidebarService>();
         services.AddScoped<IUserService, UserService>();
 
+
         
-        //builder.Services.AddScoped<IGymChatDataRepository, GymChatDataRepository>();
 
-
+        // Services
         services.AddHttpClient<IChatService, ChatService>(
             (serviceProvider, client) =>
         {
@@ -64,6 +71,44 @@ public static class Dependencies
             client.BaseAddress = new Uri(baseUrl!);
 
             client.Timeout = TimeSpan.FromSeconds(60);
+        });
+
+        services.AddHttpClient<IOllamaEmbeddingService, OllamaEmbeddingService>(
+        (provider, client) =>
+        {
+            var configuration =
+                provider.GetRequiredService<IConfiguration>();
+
+            var baseUrl =
+                configuration["Rag:Ollama:BaseUrl"]
+                ?? "http://localhost:11434";
+
+            client.BaseAddress = new Uri(
+                baseUrl.TrimEnd('/') + "/");
+
+            client.Timeout = TimeSpan.FromMinutes(2);
+        });
+
+
+
+        services.AddSingleton<QdrantClient>(provider =>
+        {
+            var configuration = provider.GetRequiredService<IConfiguration>();
+
+            var qdrantUrl = configuration["Rag:Qdrant:Url"]
+                ?? throw new InvalidOperationException("Qdrant URL is missing.");
+
+            var apiKey = configuration["Rag:Qdrant:ApiKey"]
+                ?? throw new InvalidOperationException("Qdrant API key is missing.");
+
+            var uri = new Uri(qdrantUrl);
+
+            return new QdrantClient(
+                host: uri.Host,
+                port: 6334,
+                https: true,
+                apiKey: apiKey
+            );
         });
 
 

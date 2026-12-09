@@ -149,6 +149,28 @@
 
         <div class="input-wrapper">
 
+             <!-- Plus / Upload Button -->
+            <!-- @if (!isReceptionist) { -->
+              <button
+                type="button"
+                class="upload-btn"
+                (click)="fileInput.click()"
+                [disabled]="isUploading || isLoading"
+                title="Upload document">
+
+                <i class="fa-solid fa-plus"></i>
+
+              </button>
+
+              <input
+                #fileInput
+                type="file"
+                hidden
+                accept=".pdf,.docx,.txt"
+                (change)="onFileSelected($event)"
+              />
+            <!-- } -->
+
             <input
             type="text"
             placeholder="Type your message..."
@@ -168,6 +190,22 @@
             </button>
 
         </div>
+
+
+        <!-- Upload Status -->
+        @if (isUploading) {
+          <p class="upload-status">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            Uploading document...
+          </p>
+        }
+
+        @if (uploadedFileName) {
+          <p class="upload-success">
+            <i class="fa-solid fa-circle-check"></i>
+            {{ uploadedFileName }} file uploaded successfully.
+          </p>
+        }
 
          <p class="footer-note">
             <i class="fa-solid fa-sparkles"></i>

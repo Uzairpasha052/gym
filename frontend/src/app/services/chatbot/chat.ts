@@ -34,6 +34,7 @@ export interface ChatHistoryMessage {
 })export class ChatService {
 
     private apiUrl = `${environment.apiUrl}/chat`;
+    private apiDocUrl = `${environment.apiUrl}/documents`;
 
     constructor(private http: HttpClient) {}
 
@@ -56,6 +57,17 @@ export interface ChatHistoryMessage {
     return this.http.post<ChatResponse>(
       `${this.apiUrl}/message`,
       request
-    );
-  }
+    )}
+
+    uploadDocument(file: File): Observable<any> {
+
+      const formData = new FormData();
+
+      formData.append('file', file);
+
+      return this.http.post(
+        `${this.apiDocUrl}/upload`,
+        formData
+      );
+    }
 }

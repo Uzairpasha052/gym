@@ -408,4 +408,87 @@ export class Chatbot implements AfterViewChecked, OnInit {
     this.cdr.detectChanges();
     this.scrollToBottom();
   }
+
+
+
+  //Uploading document
+  isUploading = false;
+  uploadedFileName = '';
+
+
+  onFileSelected(event: Event): void {
+
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const allowedExtensions = ['pdf', 'docx', 'txt'];
+    const extension = file.name.split('.').pop()?.toLowerCase();
+
+    if (!extension || !allowedExtensions.includes(extension)) {
+      alert('Only PDF, DOCX and TXT files are allowed.');
+      input.value = '';
+      return;
+    }
+
+    const maxSize = 20 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      alert('File size cannot exceed 20 MB.');
+      input.value = '';
+      return;
+    }
+
+    this.isUploading = true;
+    this.uploadedFileName = '';
+
+    this.chatService.uploadDocument(file).subscribe({
+
+      next: (response: any) => {
+
+        console.log('Document uploaded:', response);
+
+        this.uploadedFileName = file.name;
+        this.isUploading = false;
+
+        this.messages.push({
+          text: `Document **${file.name}** uploaded successfully!`,
+          sender: 'bot',
+          time: new Date()
+        });
+
+        this.cdr.detectChanges();
+        this.shouldScroll = true;
+
+        input.value = '';
+      },
+
+      error: (error: any) => {
+
+        // console.error('Document upload error:', error);
+
+        this.isUploading = false;
+
+        this.messages.push({
+          text: error?.error?.message ||
+            'Unable to upload document. Please try again.',
+          sender: 'bot',
+          time: new Date()
+        });
+
+        this.cdr.detectChanges();
+        this.shouldScroll = true;
+
+        input.value = '';
+      }
+
+    });
+  }
+
+
+
+
 }

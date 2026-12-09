@@ -37,6 +37,11 @@ public class AppDbContext : DbContext {
 
     public DbSet<ChatMessage> ChatMessages { get; set; }
 
+    public DbSet<KnowledgeDocument> KnowledgeDocuments { get; set; }
+
+    public DbSet<DocumentChunk> DocumentChunks { get; set; }
+
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -327,6 +332,78 @@ public class AppDbContext : DbContext {
         //        .IsRequired();
         //});
 
+        // =====================================================
+        // Knowledge Documents
+        // =====================================================
+
+        modelBuilder.Entity<KnowledgeDocument>(entity =>
+        {
+            entity.ToTable("KnowledgeDocuments");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.FileName)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(x => x.StoredFileName)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(x => x.FilePath)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            entity.Property(x => x.FileType)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(x => x.FileHash)
+                .HasMaxLength(64)
+                .IsRequired();
+
+            entity.Property(x => x.Status)
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(x => x.ErrorMessage)
+                .HasMaxLength(2000);
+
+            entity.HasIndex(x => x.FileHash);
+
+            entity.HasIndex(x => new { x.IsDeleted, x.IsActive, x.Status });
+
+            entity.HasOne(x => x.Uploader)
+                .WithMany()
+                .HasForeignKey(x => x.UploadedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+
+        // =====================================================
+        // Document Chunks
+        // =====================================================
+
+        modelBuilder.Entity<DocumentChunk>(entity =>
+        {
+            entity.ToTable("DocumentChunks");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.Content)
+                .IsRequired();
+
+            entity.HasOne(x => x.Document)
+                .WithMany(x => x.Chunks)
+                .HasForeignKey(x => x.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(x => new { x.DocumentId, x.ChunkIndex })
+                .IsUnique();
+
+            entity.HasIndex(x => x.VectorId)
+                .IsUnique();
+        });
 
     }
 

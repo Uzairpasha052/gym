@@ -47,21 +47,6 @@ builder.Services
 });
 
 
-
-//builder.Services.AddHttpClient<IChatService, ChatService>(
-//    (serviceProvider, client) =>
-//    {
-//        var configuration =
-//            serviceProvider.GetRequiredService<IConfiguration>();
-
-//        var baseUrl = configuration["Groq:BaseUrl"];
-
-//        client.BaseAddress = new Uri(baseUrl!);
-
-//        client.Timeout = TimeSpan.FromSeconds(60);
-//    }
-//);
-
 builder.Services.AddCors(Options =>
 {
    Options.AddPolicy("AllowAngular", policy =>

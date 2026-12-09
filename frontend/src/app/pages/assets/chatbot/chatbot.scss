@@ -540,3 +540,47 @@
     bottom: 18px;
   }
 }
+
+
+//uploaded document
+
+/* Upload button */
+
+.upload-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: #e0e7ff;
+  color: #4f46e5;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-btn:hover:not(:disabled) {
+  background: #c7d2fe;
+  transform: rotate(90deg);
+}
+
+.upload-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Upload status */
+
+.upload-status,
+.upload-success {
+  font-size: 11px;
+  margin: 8px 4px;
+}
+
+.upload-status {
+  color: #6366f1;
+}
+
+.upload-success {
+  color: #16a34a;
+}
