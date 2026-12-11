@@ -29,6 +29,36 @@ export interface ChatHistoryMessage {
   createdAt: string;
 }
 
+export interface DocumentDto {
+  id: number;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  totalChunks: number;
+  status: string;
+  errorMessage?: string;
+  uploadedAt: string;
+  processedAt?: string;
+}
+
+export interface DocumentContentDto {
+  id: number;
+  fileName: string;
+  status: string;
+  content: string;
+}
+
+
+export interface EmbeddingResponse {
+  documentId: number;
+  totalChunks: number;
+  embeddingsGenerated: number;
+  vectorsStored: number;
+  vectorDimensions: number;
+  message: string;
+}
+
+
 @Injectable({
   providedIn: 'root'
 })export class ChatService {
@@ -59,6 +89,7 @@ export interface ChatHistoryMessage {
       request
     )}
 
+    //Documents
     uploadDocument(file: File): Observable<any> {
 
       const formData = new FormData();
@@ -70,4 +101,45 @@ export interface ChatHistoryMessage {
         formData
       );
     }
+
+    getAllDocuments() {
+      return this.http.get<DocumentDto[]>(
+        `${this.apiDocUrl}`
+      );
+    }
+
+
+    // Get document details
+    getDocumentById(id: number): Observable<DocumentDto> {
+      return this.http.get<DocumentDto>(
+        `${this.apiDocUrl}/${id}`
+      );
+    }
+
+    getDocumentContent(id: number): Observable<DocumentContentDto> {
+      return this.http.get<DocumentContentDto>(
+        `${this.apiDocUrl}/${id}/content`
+      );
+    }
+
+    deleteDocument(id: number): Observable<void> {
+      return this.http.delete<void>(`${this.apiDocUrl}/${id}`);
+    }
+
+  // Extract text and create chunks
+  processDocument(id: number): Observable<any> {
+    return this.http.post(
+      `${this.apiDocUrl}/${id}/process`,
+      {}
+    );
+  }
+
+  // Generate embeddings and store vectors in Qdrant
+  generateEmbeddings(id: number): Observable<EmbeddingResponse> {
+    return this.http.post<EmbeddingResponse>(
+      `${this.apiDocUrl}/${id}/generate-embeddings`,
+      {}
+    );
+  }
+
 }

@@ -45,6 +45,15 @@ public class DocumentRepository(AppDbContext context) : IDocumentRepository
         return await context.SaveChangesAsync() > 0;
     }
 
+    public async Task<bool> SoftDeleteAsync(KnowledgeDocument document)
+    {
+        context.DocumentChunks.RemoveRange(document.Chunks);
+        document.IsDeleted = true;
+        document.IsActive = false;
+        context.KnowledgeDocuments.Update(document);
+        return await context.SaveChangesAsync() > 0;
+    }
+
 
 
     public Task<KnowledgeDocument?> GetByIdForProcessingAsync(int id)

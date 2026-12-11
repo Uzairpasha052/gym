@@ -10,4 +10,8 @@ public interface IDocumentService
 
     Task<DocumentResponseDto?> GetByIdAsync(int id);
 
+    Task<DocumentContentDto?> GetContentAsync(int id);
+
+    Task DeleteAsync(int id);
+
 }

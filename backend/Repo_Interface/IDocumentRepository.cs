@@ -14,6 +14,8 @@ public interface IDocumentRepository
 
     Task<bool> UpdateAsync(KnowledgeDocument document);
 
+    Task<bool> SoftDeleteAsync(KnowledgeDocument document);
+
     Task<KnowledgeDocument?> GetByIdForProcessingAsync(int id);
 
     Task<bool> SaveChunksAsync(KnowledgeDocument document, List<DocumentChunk> chunks);

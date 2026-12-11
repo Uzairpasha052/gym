@@ -135,6 +135,59 @@ public class DocumentService : IDocumentService
         return document == null ? null : MapToDto(document);
     }
 
+    public async Task<DocumentContentDto?> GetContentAsync(int id)
+    {
+        var document = await _repository.GetByIdForProcessingAsync(id);
+        if (document == null)
+            return null;
+
+        return new DocumentContentDto
+        {
+            Id = document.Id,
+            FileName = document.FileName,
+            Status = document.Status,
+            Content = string.Join("\n\n", document.Chunks
+                .OrderBy(chunk => chunk.ChunkIndex)
+                .Select(chunk => chunk.Content))
+        };
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        var document = await _repository.GetByIdForProcessingAsync(id);
+        if (document == null)
+            throw new KeyNotFoundException("Document not found.");
+
+        if (string.Equals(document.Status, "Indexed", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(document.Status, "Completed", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Indexed documents cannot be deleted.");
+        }
+
+        if (string.Equals(document.Status, "Processing", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "A document cannot be deleted while it is being processed.");
+        }
+
+        await _repository.SoftDeleteAsync(document);
+
+        try
+        {
+            if (File.Exists(document.FilePath))
+                File.Delete(document.FilePath);
+        }
+        catch (IOException)
+        {
+            // The document is already removed from the active database records.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // The document is already removed from the active database records.
+        }
+    }
+
     private static async Task ValidateFileContentAsync(IFormFile file, string extension)
     {
         await using var stream = file.OpenReadStream();

@@ -29,14 +29,16 @@ public static class SeedData
         new(7, "Configuration", "/configuration", "fa-solid fa-gears", 1, 12),
         new(8, "Memberships", "/membership", "fa-solid fa-id-card", 3, 15),
         new(9, "Expiring Fees", "/expiring-members", "fa-regular fa-bell", 3, 16),
-        new(10, "Cash In", "/cashin", "fa-solid fa-money-bill-transfer", 1, 16),
-        new(11, "Cash Out", "/cashout", "fa-solid fa-arrow-up-from-bracket", 2, 16),
+        new(10, "Cash In", "/cash/in", "fa-solid fa-money-bill-transfer", 1, 16),
+        new(11, "Cash Out", "/cash/out", "fa-solid fa-arrow-up-from-bracket", 2, 16),
         new(12, "Setting", "", "fa-solid fa-sliders", 5),
         new(13, "Take Attendance", "/take-attendance", "material-symbols:fact-check-outline", 1, 14),
         new(14, "Attendance", "", "fa-solid fa-calendar-check", 2),
         new(15, "Participants", "", "fa-solid fa-users", 1),
         new(16, "Finance", "", "fa-solid fa-wallet", 3),
-        new(17, "Reports", "", "fa-solid fa-chart-pie", 4)
+        new(17, "Reports", "", "fa-solid fa-chart-pie", 4),
+        new(18, "Dashboard", "/dashboard", "fa-solid fa-house", 0),
+        new(19, "Documents", "/documents", "fa-solid fa-file-lines", 2, 12)
     ];
 
     public static async Task Initialize(AppDbContext context)
@@ -115,10 +117,11 @@ public static class SeedData
 
     private static async Task SeedSidebarMenusAsync(AppDbContext context)
     {
-        // A populated menu table may contain administrator edits. Leave it as-is;
-        // this catalog is for restoring the initial table after a database reset.
         if (await context.SidebarMenus.AnyAsync())
+        {
+            await SynchronizeSeededRoutesAsync(context);
             return;
+        }
 
         if (!context.Database.IsSqlServer())
         {
@@ -141,6 +144,39 @@ public static class SeedData
         {
             await context.Database.CloseConnectionAsync();
         }
+    }
+
+    private static async Task SynchronizeSeededRoutesAsync(AppDbContext context)
+    {
+        var existingMenus = await context.SidebarMenus
+            .Where(menu => !menu.IsDeleted)
+            .ToListAsync();
+
+        foreach (var seed in InitialSidebarMenus.Where(menu => !string.IsNullOrWhiteSpace(menu.Route)))
+        {
+            var menu = existingMenus.FirstOrDefault(item =>
+                string.Equals(item.Route, seed.Route, StringComparison.OrdinalIgnoreCase));
+
+            // Keep the established IDs for the original seed rows. In particular,
+            // this updates the old /cashin and /cashout paths in existing databases.
+            if (menu is null && seed.Id <= 17)
+                menu = existingMenus.FirstOrDefault(item => item.Id == seed.Id);
+
+            if (menu is not null)
+            {
+                menu.Route = seed.Route;
+                continue;
+            }
+
+            // For added pages, let the database assign an ID so existing custom
+            // menus cannot be overwritten by a newly allocated seed ID.
+            var addedMenu = CreateSidebarMenu(seed);
+            addedMenu.Id = 0;
+            context.SidebarMenus.Add(addedMenu);
+            existingMenus.Add(addedMenu);
+        }
+
+        await context.SaveChangesAsync();
     }
 
     private static SidebarMenu CreateSidebarMenu(SidebarMenuSeed seed) => new()

@@ -24,6 +24,8 @@ public class OllamaEmbeddingService : IOllamaEmbeddingService
             throw new ArgumentException("No text provided.");
 
         string model = _configuration["Rag:Ollama:Model"] ?? "qwen3-embedding:0.6b";
+        int expectedDimensions = _configuration.GetValue<int>(
+            "Rag:Qdrant:VectorSize", 1024);
 
         var request = new
         {
@@ -54,10 +56,10 @@ public class OllamaEmbeddingService : IOllamaEmbeddingService
 
         foreach (var embedding in result.Embeddings)
         {
-            if (embedding.Length != 1024)
+            if (embedding.Length != expectedDimensions)
             {
                 throw new InvalidOperationException(
-                    $"Expected 1024 dimensions but received {embedding.Length}.");
+                    $"Expected {expectedDimensions} dimensions but received {embedding.Length}.");
             }
         }
 

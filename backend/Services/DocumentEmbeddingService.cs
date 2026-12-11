@@ -61,6 +61,7 @@ public class DocumentEmbeddingService : IDocumentEmbeddingService
             DocumentId = document.Id,
             TotalChunks = texts.Count,
             EmbeddingsGenerated = embeddings.Count,
+            VectorsStored = embeddings.Count,
             VectorDimensions = embeddings[0].Length,
             Message = "Ollama successfully generated embeddings."
         };

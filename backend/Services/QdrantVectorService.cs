@@ -9,7 +9,6 @@ namespace backend.Services;
 public class QdrantVectorService : IQdrantVectorService
 {
     private readonly QdrantClient _client;
-    private readonly IConfiguration _configuration;
     private readonly int _vectorSize;
     private readonly string _collectionName;
 
@@ -18,7 +17,6 @@ public class QdrantVectorService : IQdrantVectorService
         IConfiguration configuration)
     {
         _client = client;
-        //_configuration = configuration;
         _collectionName =
            configuration["Rag:Qdrant:CollectionName"]
            ?? "gym_knowledge";
@@ -30,24 +28,15 @@ public class QdrantVectorService : IQdrantVectorService
 
     public async Task EnsureCollectionAsync()
     {
-        string collectionName =
-            _configuration["Rag:Qdrant:CollectionName"]
-            ?? "gym_knowledge";
-
-        int vectorSize =
-            _configuration.GetValue<int>(
-                "Rag:Qdrant:VectorSize", 1024);
-
-        bool exists = await _client.CollectionExistsAsync(
-            collectionName);
+        bool exists = await _client.CollectionExistsAsync(_collectionName);
 
         if (!exists)
         {
             await _client.CreateCollectionAsync(
-                collectionName,
+                _collectionName,
                 new VectorParams
                 {
-                    Size = (ulong)vectorSize,
+                    Size = (ulong)_vectorSize,
                     Distance = Distance.Cosine
                 });
         }
@@ -72,19 +61,11 @@ public class QdrantVectorService : IQdrantVectorService
 
         await EnsureCollectionAsync();
 
-        string collectionName =
-           _configuration["Rag:Qdrant:CollectionName"]
-           ?? "gym_knowledge";
-
-        int vectorSize =
-            _configuration.GetValue<int>(
-                "Rag:Qdrant:VectorSize", 1024);
-
         var points = new List<PointStruct>();
 
         for (int i = 0; i < embeddings.Count; i++)
         {
-            if (embeddings[i].Length != vectorSize)
+            if (embeddings[i].Length != _vectorSize)
             {
                 throw new InvalidOperationException(
                     $"Invalid vector dimensions for chunk {chunkIds[i]}.");
@@ -107,7 +88,7 @@ public class QdrantVectorService : IQdrantVectorService
             points.Add(point);
         }
 
-        await _client.UpsertAsync(collectionName, points);
+        await _client.UpsertAsync(_collectionName, points);
 
 
     }

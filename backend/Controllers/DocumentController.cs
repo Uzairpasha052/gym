@@ -99,6 +99,34 @@ public class DocumentController : ControllerBase
         return Ok(document);
     }
 
+    [HttpGet("{id}/content")]
+    public async Task<IActionResult> GetContent(int id)
+    {
+        var content = await _service.GetContentAsync(id);
+        if (content == null)
+            return NotFound(new { message = "Document not found." });
+
+        return Ok(content);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            await _service.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
 
 
 

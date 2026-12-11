@@ -23,6 +23,7 @@ export const routes: Routes = [
       { path: 'configuration', redirectTo: '/configuration', pathMatch: 'full' },
       { path: 'membership', redirectTo: '/membership', pathMatch: 'full' },
       { path: 'expiring-members', redirectTo: '/expiring-members', pathMatch: 'full' },
+      { path: 'documents', redirectTo: '/documents', pathMatch: 'full'},
       {
         path: 'cash',
         children: [
@@ -56,6 +57,7 @@ export const routes: Routes = [
       { path: 'configuration', loadComponent: () => import('./pages/assets/configuration/configuration').then(m => m.Configuration) },
       { path: 'membership', loadComponent: () => import('./pages/assets/membership/membership').then(m => m.Membership) },
       { path: 'expiring-members', loadComponent: () => import('./pages/assets/expiring-members/expiring-members').then(m => m.ExpiringMembers) },
+      { path: 'documents', loadComponent: () => import('./pages/assets/documents/documents').then(m => m.Documents) },
       {
         path: 'cash',
         children: [
