@@ -33,14 +33,19 @@
       <ng-template pTemplate="body" let-role>
         <tr>
           <td>{{ role.id }}</td>
-          <td>{{ role.name }}</td>
+          <td>
+            <span class="role-badge" [ngClass]="'role-' + getRoleColor(role.name)">
+              {{ role.name }}
+            </span>
+          </td>
           <td>{{ role.createdAt | date:'dd/MM/yyyy' }}</td>
           <td>
             <span
                class="status-badge"
                 /* [class]="'status-badge status-' + role.isActive.toLowerCase()" */
+                [ngClass]="role.isActive ? 'status-active' : 'status-inactive'"
             >
-                {{ role.isActive }}
+                {{ role.isActive ? 'Active' : 'InActive' }}
             </span>
           </td>
           <td class="role-actions">

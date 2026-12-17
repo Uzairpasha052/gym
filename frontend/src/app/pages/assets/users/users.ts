@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { CommonModule, DatePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserModel } from '../../../models/user.model';
 import { UserService } from '../../../services/getUserService/user-service';
@@ -24,10 +24,10 @@ import { Checkbox } from 'primeng/checkbox';
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [DatePipe, FormsModule, RegisterPopup, TableModule, 
-    InputTextModule, ButtonModule, IconFieldModule, InputIconModule, 
+  imports: [DatePipe, FormsModule, RegisterPopup, TableModule,
+    InputTextModule, ButtonModule, IconFieldModule, InputIconModule,
     ConfirmDialogModule, DialogModule, FloatLabelModule, SelectModule,
-    ToastModule, Checkbox],
+    ToastModule, Checkbox, CommonModule],
   providers: [ConfirmationService, MessageService],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './users.html',
@@ -66,6 +66,29 @@ export class Users implements OnInit {
       error: error => this.showError(error, 'Unable to load roles.')
     });
     this.loadPlayers();
+  }
+
+  getRoleColor(role: string): string{
+    const colors = [
+      'blue',
+      'purple',
+      'green',
+      'orange',
+      'pink',
+      'cyan',
+      'red',
+      'teal'
+    ]
+
+    if(!role) return 'blue'
+
+    let hash = 0
+
+    for( let i=0; i<role.length; i++){
+      hash = role.charCodeAt(i) + ((hash << 5) - hash)
+    }
+
+    return colors[Math.abs(hash) % colors.length]
   }
 
   openRegister(): void { this.showRegister = true; }

@@ -210,15 +210,82 @@
     // }
 }
 
-.status-badge { display: inline-block; padding: .25rem .6rem; border-radius: 999px; background: #f2f4f7; color: #344054; font-size: .8rem; font-weight: 600; }
 .status-true { background: #ecfdf3; color: #027a48; }
 .status-scheduled { background: #eff8ff; color: #175cd3; }
 .status-expired { background: #f2f4f7; color: #475467; }
 .status-false { background: #fef3f2; color: #b42318; }
+.status-badge { 
+    display: inline-block; 
+    padding: .3rem .7rem; 
+    border-radius: 999px; 
+    // background: #f2f4f7; 
+    // color: #344054; 
+    font-size: .8rem; 
+    font-weight: 600; 
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
 
 .action-btns{
     display: flex;
     // gap: 8px;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.role-blue {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.role-purple {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.role-green {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.role-orange {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.role-pink {
+    background: #fce7f3;
+    color: #be185d;
+}
+
+.role-cyan {
+    background: #cffafe;
+    color: #0e7490;
+}
+
+.role-red {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.role-teal {
+    background: #ccfbf1;
+    color: #0f766e;
 }
 
 :host ::ng-deep .user_TData .p-datatable .p-datatable-thead > tr > th {

@@ -410,11 +410,9 @@ export class Chatbot implements AfterViewChecked, OnInit {
   }
 
 
-
   //Uploading document
   isUploading = false;
   uploadedFileName = '';
-
 
   onFileSelected(event: Event): void {
 
@@ -487,8 +485,5 @@ export class Chatbot implements AfterViewChecked, OnInit {
 
     });
   }
-
-
-
 
 }

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -20,7 +20,7 @@ import { Checkbox } from 'primeng/checkbox';
 @Component({
   selector: 'app-configuration',
   standalone: true,
-  imports: [DatePipe, FormsModule, TableModule, 
+  imports: [DatePipe, FormsModule, TableModule, CommonModule,
     ButtonModule, DialogModule, InputTextModule, 
     ToastModule, ConfirmDialogModule, Checkbox],
   providers: [ConfirmationService, MessageService],
@@ -81,6 +81,29 @@ export class Configuration implements OnInit {
 
   private emptySidebarForm(): SidebarMenuCreateRequest & { isActive: boolean } {
     return { title: '', route: '', icon: '', parentId: null, displayOrder: 1, roleIds: [], userIds: [], isActive: true };
+  }
+
+  getRoleColor(role: string): string{
+    const colors = [
+      'blue',
+      'purple',
+      'green',
+      'orange',
+      'pink',
+      'cyan',
+      'red',
+      'teal'
+    ]
+
+    if(!role) return 'blue'
+
+    let hash = 0
+
+    for( let i=0; i<role.length; i++){
+      hash = role.charCodeAt(i) + ((hash << 5) - hash)
+    }
+
+    return colors[Math.abs(hash) % colors.length]
   }
 
   loadSidebarMenus(): void {

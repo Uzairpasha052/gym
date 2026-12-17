@@ -60,7 +60,7 @@
                     (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
             </p-iconfield>
         </ng-template>
-        
+         
         <br><br>
 
         <ng-template pTemplate="header">
@@ -95,14 +95,19 @@
             <tr>
                 <td>{{ user.fullName }}</td>
                 <td>{{ user.email }}</td>
-                <td>{{ user.roleName }}</td>
+                <td>
+                    <span class="role-badge" [ngClass]="'role-' + getRoleColor(user.roleName)">
+                        {{ user.roleName }}
+                    </span>
+                </td>
                 <td>{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
                 <td>
                     <span 
                         class="status-badge" 
-                        /* [class]="'status-badge status-' + user.isActive.toLowerCase()"> */
+                        /* [ngClass]="'status-badge status-' + user.isActive.toLowerCase()"> */
+                        [ngClass]="user.isActive ? 'status-active' : 'status-inactive'"
                     >
-                        {{ user.isActive }}
+                        {{ user.isActive ? 'Active' : 'InActive' }}
                     </span>
                 </td>
                 <td>
