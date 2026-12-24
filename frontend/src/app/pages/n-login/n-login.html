@@ -7,7 +7,7 @@
       <div class="form-wrapper">
         <!-- Brand Logo -->
         <div class="brand-logo">
-          <img src="images/login.jpg" alt="Softronic Logo">
+          <img src="images/login.jpg" alt="Login Logo">
         </div>
 
         <!-- Form Headers -->
@@ -40,10 +40,15 @@
               <i class="fa-solid fa-lock input-icon"></i>
               <input
                 id="password"
+                class="password-input"
                 [(ngModel)]="n_loginData.password"
-                type="password"
+                [type]="showPassword ? 'text' : 'password'"
                 name="password"
-                placeholder="••••••••">
+                placeholder="Enter password">
+              <button class="password-toggle" type="button" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="showPassword" (click)="showPassword = !showPassword">
+                <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" aria-hidden="true"></i>
+              </button>
             </div>
           </div>
 

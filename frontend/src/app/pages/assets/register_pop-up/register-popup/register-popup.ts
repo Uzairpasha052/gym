@@ -33,6 +33,7 @@ export class RegisterPopup implements OnInit {
   rolesError = '';
   players: PlayerOptionModel[] = [];
   playersLoading = false;
+  showPassword = false;
 
   constructor(
     private auth: Auth,

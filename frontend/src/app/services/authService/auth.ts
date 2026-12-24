@@ -33,6 +33,14 @@ export class Auth {
         )
     }
 
+    changePassword(request: { currentPassword: string; newPassword: string }): Observable<{ message: string }> {
+        return this.http.post<{ message: string }>(`${this.apiUrl}/auth/change-password`, request);
+    }
+
+    setUserPassword(userId: number, newPassword: string): Observable<{ message: string }> {
+        return this.http.put<{ message: string }>(`${this.apiUrl}/auth/users/${userId}/password`, { newPassword });
+    }
+
     logout(): void{
         localStorage.removeItem('user')
         sessionStorage.removeItem('user')

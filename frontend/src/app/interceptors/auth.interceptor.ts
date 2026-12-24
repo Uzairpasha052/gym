@@ -1,29 +1,24 @@
 import { HttpInterceptorFn } from "@angular/common/http";
 
 export const authInterceptor : HttpInterceptorFn = (req, next) => {
-    
-    let user = localStorage.getItem('user')
+    const storedUsers = [localStorage.getItem('user'), sessionStorage.getItem('user')];
 
-    if(!user)[
-        user = sessionStorage.getItem('user')
-    ]
-    
-    if(user){
-        const userData = JSON.parse(user)
+    for (const storedUser of storedUsers) {
+        if (!storedUser) continue;
 
-        const token = userData.token
+        try {
+            const userData = JSON.parse(storedUser);
+            const token = userData?.token ?? userData?.Token;
 
-        if(token){
-            const clonedReq = req.clone({
-                setHeaders: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-
-            return next(clonedReq);
+            if (typeof token === 'string' && token.trim()) {
+                return next(req.clone({
+                    setHeaders: { Authorization: `Bearer ${token}` }
+                }));
+            }
+        } catch {
+            // Ignore invalid stored sessions; the request will be handled as unauthenticated.
         }
     }
 
     return next(req);
-
-}
+};

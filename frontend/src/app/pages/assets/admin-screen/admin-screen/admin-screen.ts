@@ -6,6 +6,12 @@ import { SidebarService } from '../../../../services/sidebarService/sidebar.serv
 import { Auth } from '../../../../services/authService/auth';
 import { AdminService } from '../../../../services/adminService/admin-service';
 import { Chatbot } from '../../chatbot/chatbot';
+import { FormsModule } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 
 interface SidebarNode extends SidebarMenuItem {
   children: SidebarNode[];
@@ -17,8 +23,9 @@ interface SidebarNode extends SidebarMenuItem {
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive, 
     RouterOutlet,
-    Chatbot
+    Chatbot, FormsModule, DialogModule, InputTextModule, ButtonModule, ToastModule
   ],
+  providers: [MessageService],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './admin-screen.html',
   styleUrl: './admin-screen.scss'
@@ -31,13 +38,21 @@ export class AdminScreen implements OnInit {
 
   userName: string = '';
   userRole: string = '';
+  displayPasswordDialog = false;
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
+  showCurrentPassword = false;
+  showNewPassword = false;
+  showConfirmPassword = false;
 
   constructor(
     private sidebar: SidebarService,
     private auth: Auth,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    private adminService : AdminService
+    private adminService : AdminService,
+    private messageService: MessageService
   ) {}
  
   ngOnInit(): void {
@@ -124,5 +139,26 @@ export class AdminScreen implements OnInit {
 
   logout(): void {
     this.auth.logout();
+  }
+
+  openPasswordDialog(): void {
+    this.currentPassword = '';
+    this.newPassword = '';
+    this.confirmPassword = '';
+    this.showCurrentPassword = false;
+    this.showNewPassword = false;
+    this.showConfirmPassword = false;
+    this.displayPasswordDialog = true;
+  }
+
+  changePassword(): void {
+    if (this.newPassword.length < 8 || this.newPassword !== this.confirmPassword) return;
+    this.auth.changePassword({ currentPassword: this.currentPassword, newPassword: this.newPassword }).subscribe({
+      next: result => {
+        this.messageService.add({ severity: 'success', summary: 'Password changed', detail: result.message });
+        this.displayPasswordDialog = false;
+      },
+      error: error => this.messageService.add({ severity: 'error', summary: 'Unable to change password', detail: error?.error?.message || 'Please check your current password and try again.' })
+    });
   }
 }

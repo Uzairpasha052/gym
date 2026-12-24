@@ -44,6 +44,20 @@ select {
     box-sizing: border-box;
 }
 
+.password-field { position: relative; }
+.password-field input { padding-right: 48px; }
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 7px;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: #475569;
+}
+
 
 button {
 

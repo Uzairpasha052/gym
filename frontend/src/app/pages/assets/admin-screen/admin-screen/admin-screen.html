@@ -1,4 +1,5 @@
 <div class="main_container">
+  <p-toast position="top-right"></p-toast>
   <div class="dashboard_layout">
 
     <aside class="sidebar"  [class.collapsed]="sidebarCollapsed"> 
@@ -93,7 +94,8 @@
         </div>
 
         <div class="user-menu-icon">
-          <iconify-icon icon="mdi:account-circle-outline">
+          <iconify-icon icon="mdi:account-circle-outline" role="button" tabindex="0" title="Change password"
+            (click)="openPasswordDialog()" (keydown.enter)="openPasswordDialog()">
           </iconify-icon>
         </div>
 
@@ -138,3 +140,38 @@
 
   </div>
 </div>
+
+<p-dialog header="Change Password" [(visible)]="displayPasswordDialog" [modal]="true" [resizable]="false" [style]="{ width: '28rem' }">
+  <div class="edit-user-form">
+    <div class="field">
+      <label for="currentPassword">Current password</label>
+      <div class="password-field">
+        <input pInputText id="currentPassword" [type]="showCurrentPassword ? 'text' : 'password'" class="w-full" [(ngModel)]="currentPassword" autocomplete="current-password" />
+        <button type="button" class="password-toggle" [attr.aria-label]="showCurrentPassword ? 'Hide current password' : 'Show current password'" [attr.aria-pressed]="showCurrentPassword" (click)="showCurrentPassword = !showCurrentPassword"><i class="pi" [class.pi-eye]="!showCurrentPassword" [class.pi-eye-slash]="showCurrentPassword" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="newPassword">New password (at least 8 characters)</label>
+      <div class="password-field">
+        <input pInputText id="newPassword" [type]="showNewPassword ? 'text' : 'password'" class="w-full" [(ngModel)]="newPassword" autocomplete="new-password" />
+        <button type="button" class="password-toggle" [attr.aria-label]="showNewPassword ? 'Hide new password' : 'Show new password'" [attr.aria-pressed]="showNewPassword" (click)="showNewPassword = !showNewPassword"><i class="pi" [class.pi-eye]="!showNewPassword" [class.pi-eye-slash]="showNewPassword" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="confirmPassword">Confirm new password</label>
+      <div class="password-field">
+        <input pInputText id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" class="w-full" [(ngModel)]="confirmPassword" autocomplete="new-password" />
+        <button type="button" class="password-toggle" [attr.aria-label]="showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'" [attr.aria-pressed]="showConfirmPassword" (click)="showConfirmPassword = !showConfirmPassword"><i class="pi" [class.pi-eye]="!showConfirmPassword" [class.pi-eye-slash]="showConfirmPassword" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    @if (confirmPassword && newPassword !== confirmPassword) {
+      <small class="p-error">Passwords do not match.</small>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton label="Cancel" severity="secondary" (click)="displayPasswordDialog=false"></button>
+    <button pButton label="Change password" icon="pi pi-check"
+      [disabled]="!currentPassword || newPassword.length < 8 || newPassword !== confirmPassword"
+      (click)="changePassword()"></button>
+  </ng-template>
+</p-dialog>

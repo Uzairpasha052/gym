@@ -120,4 +120,34 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<bool> ChangePassword(int userId, ChangePasswordDto request)
+    {
+        var user = await _repository.GetByIdAsync(userId);
+        if (user is null || !user.IsActive || user.IsDeleted) return false;
+        if (_passwordHasher.VerifyHashedPassword(user, user.Password, request.CurrentPassword) == PasswordVerificationResult.Failed)
+            throw new ArgumentException("The current password is incorrect.");
+
+        user.Password = _passwordHasher.HashPassword(user, request.NewPassword);
+        user.UpdatedAt = DateTime.UtcNow;
+        user.UpdatedBy = userId;
+        await _repository.UpdateAsync(user);
+        await _logService.LogAsync(userId, "ChangePassword", "User", user.Id.ToString(), null,
+            JsonSerializer.Serialize(new { user.Id, Action = "Password changed by user" }));
+        return true;
+    }
+
+    public async Task<bool> SetUserPassword(int userId, int targetUserId, SetUserPasswordDto request)
+    {
+        var user = await _repository.GetByIdAsync(targetUserId);
+        if (user is null || user.IsDeleted) return false;
+
+        user.Password = _passwordHasher.HashPassword(user, request.NewPassword);
+        user.UpdatedAt = DateTime.UtcNow;
+        user.UpdatedBy = userId;
+        await _repository.UpdateAsync(user);
+        await _logService.LogAsync(userId, "SetPassword", "User", user.Id.ToString(), null,
+            JsonSerializer.Serialize(new { user.Id, Action = "Password set by administrator" }));
+        return true;
+    }
+
 }

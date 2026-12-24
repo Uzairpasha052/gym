@@ -66,4 +66,30 @@ public class AuthController : ControllerBase
         return Ok(user);
     }
 
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto request)
+    {
+        var id = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value;
+        if (!int.TryParse(id, out var userId)) return Unauthorized();
+        try
+        {
+            var changed = await _userService.ChangePassword(userId, request);
+            return changed ? Ok(new { message = "Password changed successfully." }) : NotFound();
+        }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPut("users/{userId:int}/password")]
+    public async Task<IActionResult> SetUserPassword(int userId, [FromBody] SetUserPasswordDto request)
+    {
+        var id = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value;
+        if (!int.TryParse(id, out var adminId)) return Unauthorized();
+        var changed = await _userService.SetUserPassword(adminId, userId, request);
+        return changed ? Ok(new { message = "User password updated successfully." }) : NotFound();
+    }
+
 }

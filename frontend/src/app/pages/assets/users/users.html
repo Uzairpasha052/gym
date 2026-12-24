@@ -114,6 +114,10 @@
                     <div class="action-btns">
                         <button pButton icon="pi pi-pencil" severity="info" 
                                 (click)="editUser(user)" [rounded]="true" [text]="true"></button>
+                        @if (isAdmin) {
+                            <button pButton icon="pi pi-key" severity="warn" aria-label="Set user password"
+                                    (click)="openPasswordDialog(user)" [rounded]="true" [text]="true"></button>
+                        }
                         <button pButton icon="pi pi-trash" severity="danger" 
                                 (click)="confirmDelete(user)" [rounded]="true" [text]="true"></button>
                     </div>
@@ -207,6 +211,24 @@
 
         </ng-template>
 
+    </p-dialog>
+
+    <p-dialog header="Set User Password" [(visible)]="displayPasswordDialog" [modal]="true" [resizable]="false" [style]="{ width: '28rem' }">
+        <p>Set a new password for {{ passwordUser?.fullName }}.</p>
+        <div class="field">
+            <label for="adminNewPassword">New password (at least 8 characters)</label>
+            <div class="password-field">
+                <input pInputText id="adminNewPassword" [type]="showAdminPassword ? 'text' : 'password'" class="w-full" [(ngModel)]="newPassword" autocomplete="new-password" />
+                <button type="button" class="password-toggle" [attr.aria-label]="showAdminPassword ? 'Hide password' : 'Show password'"
+                    [attr.aria-pressed]="showAdminPassword" (click)="showAdminPassword = !showAdminPassword">
+                    <i class="pi" [class.pi-eye]="!showAdminPassword" [class.pi-eye-slash]="showAdminPassword" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton label="Cancel" severity="secondary" (click)="displayPasswordDialog=false"></button>
+            <button pButton label="Set password" icon="pi pi-check" [disabled]="newPassword.length < 8" (click)="setPassword()"></button>
+        </ng-template>
     </p-dialog>
 </div>
 

@@ -22,13 +22,14 @@
             required
         />
 
-        <input 
-            type="password"
-            placeholder="Password"
-            [(ngModel)]="user.password"
-            name="password"
-            required
-        />
+        <div class="password-field">
+            <input [type]="showPassword ? 'text' : 'password'" placeholder="Password"
+                [(ngModel)]="user.password" name="password" required />
+            <button class="password-toggle" type="button" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="showPassword" (click)="showPassword = !showPassword">
+                <i class="pi" [class.pi-eye]="!showPassword" [class.pi-eye-slash]="showPassword" aria-hidden="true"></i>
+            </button>
+        </div>
 
         <select 
             [(ngModel)]="user.roleId"

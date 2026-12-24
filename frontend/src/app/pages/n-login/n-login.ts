@@ -21,6 +21,7 @@ export class NLogin {
 
   errMsg = "";
   sucmsg = "";
+  showPassword = false;
 
   constructor(
     private auth: Auth,
@@ -30,8 +31,11 @@ export class NLogin {
   login(){
     this.auth.login(this.n_loginData).subscribe({
       next: (response) => {
-        // localStorage.setItem('user', JSON.stringify(response));
         const userData = JSON.stringify(response)
+
+        // A prior login may have left a token in the other storage area.
+        localStorage.removeItem('user');
+        sessionStorage.removeItem('user');
 
         if(this.n_loginData.rememberMe){
           localStorage.setItem('user', userData)

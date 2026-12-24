@@ -20,6 +20,8 @@ import { RoleService } from '../../../services/role-service/role.service';
 import { PlayerService } from '../../../services/playerService/player';
 import { PlayerOptionModel } from '../../../models/player/player.model';
 import { Checkbox } from 'primeng/checkbox';
+import { Auth } from '../../../services/authService/auth';
+import { AdminService } from '../../../services/adminService/admin-service';
 
 @Component({
   selector: 'app-users',
@@ -43,6 +45,11 @@ export class Users implements OnInit {
   sortOrder = 1;
   showRegister = false;
   displayEditDialog = false;
+  displayPasswordDialog = false;
+  passwordUser: UserModel | null = null;
+  newPassword = '';
+  showAdminPassword = false;
+  readonly isAdmin: boolean;
   selectedUser: any = {};
   roles: RoleModel[] = [];
   players: PlayerOptionModel[] = [];
@@ -53,8 +60,10 @@ export class Users implements OnInit {
     private messageService: MessageService,
     private cdr: ChangeDetectorRef,
     private roleService: RoleService,
-    private playerService: PlayerService
-  ) {}
+    private playerService: PlayerService,
+    private auth: Auth,
+    adminService: AdminService
+  ) { this.isAdmin = adminService.isAdmin(); }
 
   ngOnInit(): void {
     this.loadUsers();
@@ -164,6 +173,25 @@ export class Users implements OnInit {
         this.displayEditDialog = false; 
       },
       error: error => this.showError(error, 'Unable to update user.')
+    });
+  }
+
+  openPasswordDialog(user: UserModel): void {
+    this.passwordUser = user;
+    this.newPassword = '';
+    this.showAdminPassword = false;
+    this.displayPasswordDialog = true;
+  }
+
+  setPassword(): void {
+    if (!this.passwordUser || this.newPassword.length < 8) return;
+    this.auth.setUserPassword(this.passwordUser.id, this.newPassword).subscribe({
+      next: result => {
+        this.messageService.add({ severity: 'success', summary: 'Password updated', detail: result.message });
+        this.displayPasswordDialog = false;
+        this.newPassword = '';
+      },
+      error: error => this.showError(error, 'Unable to update password.')
     });
   }
 
